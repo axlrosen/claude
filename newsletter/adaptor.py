@@ -397,12 +397,22 @@ def detokenize(markdown_text: str, assets: Assets) -> str:
     body = re.sub(r"\[\[(IMG\d+)\]\]", img_sub, body)
 
     soup = BeautifulSoup(body, "lxml")
+    # Give every heading an anchor so table-of-contents links can point inside the page.
+    anchors = set()
+    for h in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"]):
+        hid = slugify(h.get_text(" ", strip=True))
+        h["id"] = hid
+        h.insert(0, soup.new_tag("a", attrs={"name": hid}))  # some email clients only honor name=
+        anchors.add(hid)
     for a in soup.find_all("a", href=True):
-        url = assets.links.get(a["href"])
-        if url:
-            a["href"] = url
-        elif re.fullmatch(r"L\d+", a["href"]):
+        url = assets.links.get(a["href"], a["href"])
+        if re.fullmatch(r"L\d+", url):
             a.unwrap()  # model invented a token: keep the text, drop the link
+            continue
+        # Section links (Substack: /i/<post id>/<section>, or a #fragment) go to our own heading
+        # when that section survived the rewrite; otherwise they keep pointing at the original.
+        m = re.search(r"/i/\d+/([a-z0-9-]+)/?$", url) or re.match(r"#([a-z0-9-]+)$", url)
+        a["href"] = f"#{m.group(1)}" if m and m.group(1) in anchors else url
     root = soup.body
     return "".join(str(c) for c in root.contents) if root else str(soup)
 
