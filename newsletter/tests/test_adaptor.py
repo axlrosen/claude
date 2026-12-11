@@ -84,3 +84,8 @@ def test_toc_links_point_inside():
     out = adaptor.detokenize(f"- [New Math]({k1})\n- [Chip City]({k2})\n\n## New Math\n\ntext", assets)
     assert 'href="#new-math"' in out and 'id="new-math"' in out
     assert 'href="https://thezvi.substack.com/i/227692198/chip-city"' in out  # skipped section
+
+
+def test_renamed_heading_still_matches():
+    assert adaptor._match_anchor("open-weights-are-unsafe-and-nothing-can-fix-this", {"open-weights-and-cryptography", "new-math"}) == "open-weights-and-cryptography"
+    assert adaptor._match_anchor("chip-city", {"new-math"}) is None

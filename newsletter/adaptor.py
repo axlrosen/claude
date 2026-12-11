@@ -386,6 +386,16 @@ def image_html(img: dict) -> str:
     return f'<figure style="margin:28px 0;">{tag}{cap_html}</figure>'
 
 
+def _match_anchor(slug: str, anchors: set[str]) -> str | None:
+    """Find our heading for an original section slug, allowing for a lightly renamed heading
+    (same first two words, e.g. open-weights-are-unsafe... -> open-weights-and-cryptography)."""
+    if slug in anchors:
+        return slug
+    head = "-".join(slug.split("-")[:2])
+    close = [a for a in anchors if "-" in head and a.startswith(head + "-") or a == head]
+    return close[0] if len(close) == 1 else None
+
+
 def detokenize(markdown_text: str, assets: Assets) -> str:
     body = md.markdown(markdown_text, extensions=["extra", "sane_lists"])
 
@@ -412,7 +422,8 @@ def detokenize(markdown_text: str, assets: Assets) -> str:
         # Section links (Substack: /i/<post id>/<section>, or a #fragment) go to our own heading
         # when that section survived the rewrite; otherwise they keep pointing at the original.
         m = re.search(r"/i/\d+/([a-z0-9-]+)/?$", url) or re.match(r"#([a-z0-9-]+)$", url)
-        a["href"] = f"#{m.group(1)}" if m and m.group(1) in anchors else url
+        target = _match_anchor(m.group(1), anchors) if m else None
+        a["href"] = f"#{target}" if target else url
     root = soup.body
     return "".join(str(c) for c in root.contents) if root else str(soup)
 
