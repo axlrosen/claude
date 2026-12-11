@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploring Perplexity and How to Pace the Frontier</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#fff;color:#363737;}
+.masthead{border-bottom:1px solid #e6e6e6;padding:14px 20px;text-align:center;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:700;font-size:20px;}
+.masthead a{color:#363737;text-decoration:none;}
+.wrap{max-width:728px;margin:0 auto;padding:28px 20px 56px;
+  font-family:Spectral,Georgia,'Times New Roman',serif;font-size:19px;line-height:1.6;color:#363737;}
+.wrap p{margin:0 0 20px;}
+h1{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:700;margin:0 0 14px;}
+h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:700;line-height:1.16;margin:1.6em 0 0.6em;}
+h2{font-size:21px;} h3{font-size:19px;} h4{font-size:17px;}
+a{color:#363737;text-decoration:underline;}
+blockquote{margin:20px 0;padding:0 0 0 20px;border-left:4px solid #9a6600;}
+ul,ol{padding-left:32px;margin:0 0 20px;} li{margin:8px 0 0;} li p{margin:0 0 8px;}
+hr{border:none;border-top:1px solid #e6e6e6;margin:32px 0;}
+img{max-width:100%;height:auto;}
+figure{margin:28px 0;} figcaption{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#757575;text-align:center;margin-top:8px;}
+.byline{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#757575;text-transform:uppercase;letter-spacing:0.04em;margin:0 0 6px;}
+.byline strong{color:#363737;font-weight:600;}
+.meta{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#757575;margin:0 0 28px;padding-bottom:16px;border-bottom:1px solid #e6e6e6;}
+.meta a{color:#757575;}
+.footer{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#757575;} .footer a{color:#757575;}
+</style></head>
+<body>
+<div class="masthead"><a href="https://thezvi.wordpress.com">Don&#x27;t Worry About the Vase</a></div>
+<div class="wrap">
+<h1>Exploring Perplexity and How to Pace the Frontier</h1>
+<p class="byline">Wed, 09 Dec 2026 · adapted by Claude</p>
+<p class="meta"><a href="https://thezvi.wordpress.com/2026/12/09/exploring-perplexity-and-how-to-pace-the-frontier/">Read the original</a></p>
+<p>Two days ago AB 1 and <a href="https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280SB27">SB 27 were introduced in California</a>. I <a href="https://thezvi.substack.com/p/rtfb-california-bills-ab-1-and-sb"><strong>did an emergency RTFB (read the bill) and am happy to endorse both measures</strong></a>. There is still much that needs to be ironed out or improved in both bills, especially SB 27. This post goes into some more detail about that.
+Another great recent development, from Friday, is that Anthropic has reciprocated, and shared its own relative measures on the perplexity (pretraining loss) of its models. This is exciting as a potential pacing mechanism if used as one of several metrics.
+We also have further thoughts from Anthropic CEO Dario Amodei on both the history and future prospects of keeping the situation under at least some amount of control and hopefully not ending up dead. OpenAI Chief Scientist Jakub Pachocki continues to be excellent on the messaging on all this. He says the thing, in plain language. Sam Altman and even Ben Horowitz are also getting in on the act in their recent podcast.
+There is also a proposal from Dwarkesh Patel that <a href="https://www.dwarkesh.com/p/no-internal-external-gap">models should need to be public before they can be used for internal AI R&amp;D</a>. I understand why he is proposing this, but fear the incentives would be too perverse.</p>
+<h2>Table of Contents</h2>
+<ol>
+<li><a href="https://thezvi.substack.com/i/228575219/perplexity">Perplexity.</a></li>
+<li><a href="https://thezvi.substack.com/i/228575219/show-me-the-compute">Show Me the Compute.</a></li>
+<li><a href="https://thezvi.substack.com/i/228575219/a-very-good-podcast">A Very Good Podcast.</a></li>
+</ol>
+<h2>Perplexity</h2>
+<p>Last month <a href="https://thezvi.substack.com/p/openai-shares-perplexity-as-measure"><strong>OpenAI and Chief Scientist Jakub Pachocki proposed a central measure of the intelligence of frontier models</strong></a>: base model log-perplexity, essentially pretraining loss. As they made clear, this is not a complete measure, but it is a good start. They shared a graph of their perplexity over time.</p>
+<p>Anthropic has now reciprocated, sharing their own data and a strong analysis of the weaknesses of relying on perplexity.</p>
+<blockquote>
+<p><a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier">Jared Kaplan</a> (Co-founder and Chief Science Officer, Anthropic): Labs rarely share this kind of data, and Jakub's article is a valuable contribution. I'm eager to collaborate on shared measures for pacing, and I'm responding in kind by sharing Anthropic's pretraining loss curve below.</p>
+</blockquote>
+<p>You cannot directly compare perplexity numbers across labs and model families until everyone's numbers are normalized on a held-out dataset. What is meaningful is the shape of the graphs.</p>
+<p>Here are Kaplan's three main objections to relying too much on perplexity:</p>
+<blockquote>
+<p><a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier">Jared Kaplan</a>: Loss is an excellent research tool—for example, it can be used to forecast the strength of a model after its pretraining. But as the basis for a limit it has three drawbacks, which a complete pacing regime would need to mitigate:</p>
+<ol>
+<li><strong>Loss misses a lot about what makes models capable.</strong> The arrival of large-scale RL brought large gains in capability, as measured on metrics like the <a href="https://epoch.ai/eci?view=graph&amp;tab=release-date">Epoch Capabilities Index</a> (ECI), but almost no change in loss.</li>
+<li><strong>It is easy to game or Goodhart.</strong> It is possible for a lab to make its loss look worse without making a resulting model any weaker. Measures like the ECI can be gamed too, but at greater cost. I expand on the difference below.</li>
+<li><strong>Limiting pretraining loss would incentivize labs to do more RL.</strong> If only pretraining is limited, labs will scale up RL instead. That may be a more dangerous path.</li>
+</ol>
+<p>Note that loss is still a far better metric for model capabilities than total training compute.</p>
+</blockquote>
+<p>Covering only pretraining loss means you need at least one additional metric even in theory, and I do worry about shifting emphasis toward more RL. My sense is that heavier RL tends to make alignment and a number of other things worse, even when the 'alignment scores' from model card evaluations look better. Kaplan himself presents these metrics only as suggestive evidence, and I would weight them lightly.</p>
+<p>The issue I worry about most is point two, what I call the 'spirit of the rules.' As Kaplan explains in detail, this is a relatively simple metric to game if someone is trying to game it.</p>
+<p>Kaplan also notes the issues Jakub listed:</p>
+<ol>
+<li>Loss depends on idiosyncratic choices of dataset and tokenization.</li>
+<li>No one knows the theoretical or practical minimum.</li>
+<li>The measure may be too distant from practical measures.</li>
+</ol>
+<p>This roughly lines up with my concerns. It is not a complete measure, it can be gamed if labs don't follow the spirit of the rules, and it risks pushing focus toward RL.</p>
+<p>Kaplan summarizes Jakub's case for perplexity this way:</p>
+<ol>
+<li>It measures a broad range of capabilities.</li>
+<li>Perplexity has remained informative for years and seems unlikely to saturate.</li>
+</ol>
+<p>Kaplan then adds: perplexity can be measured before post-training, so you learn about potential risk from a model before you start doing RL.</p>
+<p>We can now compare the Anthropic and OpenAI graphs, remembering that these are log scales and the numbers in the two graphs cannot yet be compared directly.</p>
+<p>There are differences, but in my reading the overall patterns are remarkably similar once you set aside GPT-4.5 as an experiment in going very large. Both labs have started making much faster progress on perplexity, and both have internal models substantially stronger than their best release, with Anthropic two full releases ahead.</p>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!p8Oy!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F29feb0dc-0cbd-4562-a400-7e6af1022eb0_1397x1142.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!IYl_!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F0cb20c43-b835-4ba0-b5d4-d60b522c9555_1395x1135.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p><a href="https://x.com/_aidan_clark_/status/2129076217538367724">We can also extend the OpenAI chart now to their smaller models</a>:</p>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!k-jl!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe39e1c6c-ab78-49c6-9f44-2a8d902d2833_1199x665.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p><a href="https://x.com/deredleritt3r/status/2129589872000196772">Prinz reaches the same broad conclusion I did</a>: for a while 'train a larger model' was the main way to decrease perplexity, but now OpenAI and Anthropic have found ways to keep improving without increasing model size. Anthropic now appears able to materially improve its pretraining every 6-7 weeks.</p>
+<p>This is then compared with the next most respected graph, the AECI, where OpenAI was ahead during 2025 and Anthropic has since been somewhat ahead. Again, look at where the internal models are scoring.</p>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!t7Wq!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F11c21aae-917b-4666-a08f-4da9831406e4_1379x972.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p>I agree with Kaplan that the way to address this is to use a variety of metrics, some that closely mirror actual use and some more abstract.</p>
+<blockquote>
+<p><a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier">Jared Kaplan</a>: The closer a capability measurement is to how models are actually used, the harder it is to make models <em>look</em> weak without them actually <em>being</em> weak. In addition to pretraining loss, we might want to track several metrics associated with capability and risk:</p>
+<ul>
+<li><strong>Overall capability after training,</strong> with something like ECI. This would similarly count pretraining, RL, and whatever might come next.</li>
+<li><strong>Whether models can evade monitors,</strong> with internal evaluations for evasion. If the worry is that we won't be able to monitor models, then we should directly measure the extent to which models have the capabilities for evasion. We should also work to clarify the threat models that motivate limits based on monitorability.</li>
+<li><strong>How much AI is speeding up AI research, and to what extent humans are still in the loop.</strong> This is harder to track with an evaluation or metric, but might be the most important thing to limit.</li>
+</ul>
+<p>… A pacing regime will ultimately need to combine several measures and methods, to mitigate all these risks at the same time (and having <a href="https://www.anthropic.com/news/an-update-on-independent-evaluators">embedded evaluators</a> with employee-like access to audit developers' measures and commitments is one of the most critical things we can do).</p>
+</blockquote>
+<p>Response to sharing this data was highly positive, as it was when OpenAI first shared its data.</p>
+<blockquote>
+<p><a href="https://x.com/markchen90/status/2128978744442560614">Mark Chen</a> (Chief Research Officer, OpenAI): Thanks for the transparency @AnthropicAI , and for the thoughtful analysis by Jared.
+Step 2: Let's figure out how to put these (and other key metrics) on the same plot!
+Step 3: Let's figure out how to build shared safety cases!</p>
+<p><a href="https://x.com/boazbaraktcs/status/2128942884141310094">Boaz Barak</a> (OpenAI): Huge props to Anthropic for releasing this information. I agree that perplexity is only part of the picture, and cannot be the only tracked quantity for pacing, also for the reasons Jared mentions.
+The competition between OpenAI and Anthropic has led to great products for consumers, but also had a dark side in accelerating capabilities at a speed that makes it harder for safety measures, as well as outside society, to catch up.</p>
+</blockquote>
+<p>Having perplexity numbers also lets us chart perplexity against other model features, such as monitorability.</p>
+<blockquote>
+<p><a href="https://x.com/tomekkorbak/status/2129053422934704186">Tomek Korbak</a> (Formerly OpenAI, AI Safety): Awesome that Anthropic joins OpenAI in publishing those metrics and discussing concrete pacing proposals! Sadly, their data is consistent with the trend of decreasing monitorability with increased capability, especially when measured in terms of perplexity.
+Anthropic's post suggests that when the monitor is not fixed but instead capability-matched with monitor agent, monitorability is constant: would love to see data supporting this!</p>
+</blockquote>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!cN9Z!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F47382b6b-2845-4b47-b2f9-a4c9da31ba29_1200x1014.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p>I hope Anthropic's analysis is roughly correct. If you can trust the monitor, then what plausibly matters is the strength of the monitored model relative to the monitor, adjusted for things like architectural changes.</p>
+<h2>Show Me the Compute</h2>
+<p>Anthropic has now shared roughly how much compute goes into training its models:</p>
+<blockquote>
+<p><a href="https://x.com/Sam_McCandlish/status/2128885908955160845">Sam McCandlish</a> (Cofounder, Anthropic): People tend to overestimate how much compute goes into training Anthropic's models.
+Most of the Claude models we released this year, including ones that have pushed the frontier of capabilities, were trained with less compute than 1e26 FLOPs (the number of calculations in a training run). In many cases they used considerably less. This has important implications for pacing and regulation.
+Re: pacing, this means training compute is a weaker guide to the speed of the frontier than many assume. A huge proportion of recent capability gains has come from better algorithms. As AI does more of that research, progress could continue to speed up without training runs necessarily getting dramatically larger.
+Compute obviously still matters enormously for AI R&amp;D. But any pacing regime has to track what models can *do* and how fast AI is speeding up research, not just how big training runs are.
+… Labs usually keep these numbers private for competitive reasons, and sharing ours is costly. We think this matters too much to keep to ourselves.</p>
+<p><a href="https://x.com/scaling01/status/2128886763103862865">Lisan al Gaib</a>: is that just for pre-training or all training including RL?</p>
+<p><a href="https://x.com/Sam_McCandlish/status/2128954716768104668">Sam McCandlish</a>: Yes, this is across the training run, including pretraining and RL.</p>
+</blockquote>
+<p>Kaplan makes the same point in his perplexity post: Anthropic's best models mostly take less than 1e26 FLOPs to train.</p>
+<h2>A Very Good Podcast</h2>
+<p><a href="https://www.youtube.com/watch?v=oXqDllZfe5g">Sam Altman talks to Ben Horowitz and Erik Torenberg</a>. Many ideas that were once well outside the mainstream are now treated as background common knowledge in this conversation.</p>
+<p>It also seemed like a genuinely curious and truth-seeking conversation. Where they said things I think are wrong, it mostly felt like sincere disagreement from people open to changing their minds. More like this, please.</p>
+<p><a href="https://x.com/AlexBores/status/2129960632636117192">Ben Horowitz has notably shifted</a> from his past anti-regulatory stance as AI progress has sped up, and I think that deserves a welcome rather than relitigation.</p>
+<p>Some highlights:</p>
+<ol>
+<li>Altman predicts the next generation of models will allow genuinely new inventions, and that what they are and in what order they arrive will be unpredictable.</li>
+<li>Altman and Horowitz describe themselves as 'natural accelerationists' but say the time factor is different now. Acceleration has been great historically, but things are moving very fast.</li>
+<li>Ben assumes encryption will always reach a good equilibrium given time to adjust. I think this is probably true for encryption specifically, but similar assumptions are often made in other areas where I'm less confident they hold.</li>
+<li>Altman has updated to stop assuming AI won't be able to do particular things.</li>
+<li>Altman expects big progress in biology soon. All things permitted by physics become possible, and perhaps the laws of physics are more flexible than we know. He predicts that 'if things go well' this will look more like the Renaissance than the Industrial Revolution. My guess is the good scenario looks like both at once, at high speed, plus other things.</li>
+<li>Most people don't love their job, but most people like having a job at all.</li>
+<li>Altman says in 2000 you could have predicted 2020 pretty well, but in 2026 it is hard to predict 2029. Seems right. Ben jokes that's when we will get data center capacity. Altman believes capacity will ease. I'd say that's hard to predict; my default is that it will be a long time before we feel we have surplus compute.</li>
+<li>Altman notes that some people are very confident superintelligence will arrive next year and also claim to know exactly what will happen to the economy, and that this combination seems difficult to justify. I agree. Once something much smarter than us shows up, confident point predictions like 1%-1.5% RGDP growth (or 5%, or 10%) seem very hard to defend.</li>
+<li>Altman asks how you justify locking up money for 10+ years given how fast things are changing. Ben says dynamics change and you can do M&amp;A and get exits. I'm not sure that fully answered the question he was asked.</li>
+<li>Astra turned out to be better at robotics than all the robotics models. "The next model will be another surprise." That suggests expectations were off in two places.</li>
+</ol>
+<hr><p class="footer"><a href="https://thezvi.wordpress.com/2026/12/09/exploring-perplexity-and-how-to-pace-the-frontier/">Read the original</a></p>
+</div></body></html>
