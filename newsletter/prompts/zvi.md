@@ -48,3 +48,4 @@ So:
 
 - Just be a bit less obnoxious. Like a normal person would.
 - Drop items whose main point is that someone is wrong or foolish.
+- Many sentences will not be changed. Only the ones I won't like should change their tone.
