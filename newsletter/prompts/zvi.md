@@ -20,7 +20,7 @@ Generate the new newsletter from the existing newsletter, in the same order. So 
 
 Usually skip these recurring sections or topics:
 
-- On Your Marks (benchmarks)
+- On Your Marks (because formal benchmarks are widely believed to be not useful AFAIK)
 - Deepfaketown and Botpocalypse Soon
 - Copyright
 - Policy and regulation, including The Quest for Sane Regulations and anything else about laws, bills, hearings or governance
@@ -28,9 +28,13 @@ Usually skip these recurring sections or topics:
 - Chip City
 - Anything about survival, doom or existential risk, including people being worried or not worried about AI killing everyone, and people caring about not dying
 - Aligning a Smarter Than Human Intelligence is Difficult
-- "People just say things" style sections: quotes and reactions with no new information
+- "People just say things" style sections: quoting people just to point out how dumb they are
 
-Keep the Lighter Side. 
+I do like:
+- major new announcements
+- evaluations/opinions about new models
+- how to use AI well
+- the Lighter Side
 
 My reasons, in my words:
 
