@@ -31,6 +31,9 @@ To have a post redone with the new prompt and emailed, run the workflow by hand
 
 Add an entry to `feeds` in `config.json` with the feed URL (Substack feeds are
 `https://NAME.substack.com/feed`) and a new prompt file under `prompts/`.
+`fallback_urls` lists other official copies of the same newsletter to read when
+the main feed can't be reached. Substack refuses requests from GitHub's servers,
+so Zvi's posts are read from his WordPress mirror (thezvi.wordpress.com).
 
 ## Settings
 
@@ -43,11 +46,10 @@ Add an entry to `feeds` in `config.json` with the feed URL (Substack feeds are
 | `max_posts_per_run` | Cap on posts adapted per run |
 | `first_run_backlog` | On a feed's first run, adapt this many of the newest posts and skip older ones |
 | `send_email`, `subject_prefix` | Email on/off and subject prefix |
+| `gmail_address`, `email_to` | Gmail account that sends (it needs the app password) and who receives |
 | `publish_web`, `pages_base_url` | Web copy on/off and its address |
 
-Repository secrets: `ANTHROPIC_API_KEY`, `GMAIL_APP_PASSWORD`, `GMAIL_ADDRESS`
-(the Gmail account that sends), and optionally `EMAIL_TO` (defaults to
-`GMAIL_ADDRESS`). Set the repository variable `PUBLISH_PAGES` to `false` to skip
+Repository secrets: `ANTHROPIC_API_KEY` and `GMAIL_APP_PASSWORD`. Set the repository variable `PUBLISH_PAGES` to `false` to skip
 the Pages deploy.
 
 GitHub Pages must be turned on once: Settings, Pages, Source: "GitHub Actions".

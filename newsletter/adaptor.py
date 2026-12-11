@@ -42,10 +42,7 @@ STATE_PATH = HERE / "state.json"
 SITE_DIR = HERE / "site"
 PREVIEW_DIR = HERE / "preview"
 
-USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 newsletter-adaptor"
-)
+USER_AGENT = "newsletter-adaptor/1.0 (+https://github.com/axlrosen/claude)"
 
 # ---------------------------------------------------------------------------
 # Config and state
@@ -77,30 +74,56 @@ class Post:
     html: str
 
 
-def fetch_feed(url: str) -> list[Post]:
+def _download(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as resp:
-        raw = resp.read()
-    parsed = feedparser.parse(raw)
-    feed_name = parsed.feed.get("title", url)
+        return resp.read()
+
+
+def fetch_feed(feed_cfg: dict) -> list[Post]:
+    """Fetch the first of the feed's URLs that works: url, then any fallback_urls
+    (other official copies of the same newsletter, such as an author's mirror)."""
+    urls = [feed_cfg["url"], *feed_cfg.get("fallback_urls", [])]
+    errors = []
+    for url in urls:
+        try:
+            parsed = feedparser.parse(_download(url))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{url}: {e}")
+            continue
+        if not parsed.entries:
+            errors.append(f"{url}: no entries")
+            continue
+        if url != urls[0]:
+            print(f"  ({'; '.join(errors)}) using {url}", flush=True)
+        return _posts_from(parsed, feed_cfg.get("name") or parsed.feed.get("title", url))
+    raise RuntimeError(" | ".join(errors))
+
+
+def _posts_from(parsed, feed_name: str) -> list[Post]:
     posts = []
     for e in parsed.entries:
         body = ""
         if e.get("content"):
-            body = e.content[0].value
+            body = max((c.value for c in e.content), key=len)
         elif e.get("summary"):
             body = e.summary
         posts.append(
             Post(
                 feed_name=feed_name,
                 guid=e.get("id") or e.get("link"),
-                title=e.get("title", "(untitled)"),
+                title=html.unescape(e.get("title", "(untitled)")),
                 link=e.get("link", ""),
                 published=e.get("published", ""),
                 html=body,
             )
         )
     return posts
+
+
+def post_key(post: Post) -> str:
+    """Identity of a post that stays the same across copies of a feed."""
+    return re.sub(r"[^a-z0-9]+", " ", post.title.lower()).strip()
 
 
 # ---------------------------------------------------------------------------
@@ -393,9 +416,9 @@ def slugify(title: str) -> str:
 
 
 def send_email(cfg: dict, post: Post, page_html: str, markdown_text: str) -> None:
-    sender = os.environ["GMAIL_ADDRESS"]
+    sender = os.environ.get("GMAIL_ADDRESS") or cfg["gmail_address"]
     password = os.environ["GMAIL_APP_PASSWORD"]
-    to = os.environ.get("EMAIL_TO") or sender
+    to = os.environ.get("EMAIL_TO") or cfg.get("email_to") or sender
     msg = EmailMessage()
     msg["Subject"] = f"{cfg.get('subject_prefix', '')}{post.title}"
     msg["From"] = f"Newsletter adaptor <{sender}>"
@@ -491,14 +514,15 @@ def main() -> int:
     for feed_cfg in cfg["feeds"]:
         url = feed_cfg["url"]
         try:
-            posts = fetch_feed(url)
+            posts = fetch_feed(feed_cfg)
         except Exception as e:
             failures += 1
             report_error(f"Could not fetch {url}: {e!r}")
             continue
         seen = state["seen"].setdefault(url, [])
         if args.url:
-            todo = [p for p in posts if p.link.rstrip("/") == args.url.rstrip("/")]
+            want = args.url.rstrip("/")
+            todo = [p for p in posts if p.link.rstrip("/") == want or slugify(p.title) in want]
         elif args.latest:
             todo = posts[:1]
         elif not seen:
@@ -506,9 +530,9 @@ def main() -> int:
             backlog = cfg.get("first_run_backlog", 1)
             todo = posts[:backlog]
             if not args.dry_run:
-                seen.extend(p.guid for p in posts[backlog:])
+                seen.extend(post_key(p) for p in posts[backlog:])
         else:
-            todo = [p for p in posts if p.guid not in seen]
+            todo = [p for p in posts if post_key(p) not in seen]
         todo = list(reversed(todo[: cfg.get("max_posts_per_run", 3)]))  # oldest first
         print(f"{url}: {len(posts)} posts in feed, {len(todo)} to adapt", flush=True)
 
@@ -519,8 +543,8 @@ def main() -> int:
                 failures += 1
                 report_error(f"Failed on '{post.title}': {e!r}")
                 continue
-            if not args.dry_run and post.guid not in seen:
-                seen.append(post.guid)
+            if not args.dry_run and post_key(post) not in seen:
+                seen.append(post_key(post))
                 save_json(STATE_PATH, state)
         if not args.dry_run:
             save_json(STATE_PATH, state)

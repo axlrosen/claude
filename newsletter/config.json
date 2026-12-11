@@ -1,7 +1,11 @@
 {
   "feeds": [
     {
+      "name": "Don't Worry About the Vase (Zvi)",
       "url": "https://thezvi.substack.com/feed",
+      "fallback_urls": [
+        "https://thezvi.wordpress.com/feed/"
+      ],
       "prompt": "prompts/zvi.md"
     }
   ],
@@ -13,5 +17,7 @@
   "send_email": true,
   "subject_prefix": "[Adapted] ",
   "publish_web": true,
-  "pages_base_url": "https://axlrosen.github.io/claude/newsletter"
+  "pages_base_url": "https://axlrosen.github.io/claude/newsletter",
+  "gmail_address": "alexrosen99@gmail.com",
+  "email_to": "alexrosen99@gmail.com"
 }
