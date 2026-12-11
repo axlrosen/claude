@@ -598,9 +598,9 @@ def main() -> int:
             todo = posts[:1]
         elif args.since_days:
             cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=args.since_days)
-            done = {e["original"] for e in state.get("published", [])}
+            done = {re.sub(r"[^a-z0-9]+", " ", e["title"].lower()).strip() for e in state.get("published", [])}
             recent = [p for p in posts if p.published_at and p.published_at >= cutoff]
-            todo = [p for p in recent if p.link not in done]  # skip posts already on the web copy
+            todo = [p for p in recent if post_key(p) not in done]  # skip posts already on the web copy
             if not args.dry_run:  # older posts count as seen, so the next run doesn't email them
                 seen.extend(post_key(p) for p in posts if p not in recent and post_key(p) not in seen)
         elif not seen:
