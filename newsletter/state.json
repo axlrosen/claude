@@ -41,6 +41,18 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/exploring-perplexity-and-how-to-pace-the-frontier",
       "title": "Exploring Perplexity and How to Pace the Frontier"
+    },
+    {
+      "cost": {
+        "input_tokens": 27604,
+        "output_tokens": 12074,
+        "usd": 0.3519
+      },
+      "date": "2026-12-10",
+      "feed": "Don't Worry About the Vase",
+      "file": "2026-12-10-ai-198-introduction-to-cryptography.html",
+      "original": "https://thezvi.substack.com/p/ai-198-introduction-to-cryptography",
+      "title": "AI #198: Introduction to Cryptography"
     }
   ],
   "seen": {
