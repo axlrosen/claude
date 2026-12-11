@@ -8,17 +8,17 @@ Pushing a change runs a preview (see README).
 
 Rewrite this post as a shorter, calmer, more truth-seeking read for me.
 
-## Structure
+This prompt is focused on the "AI" themed newsletters (like "AI #198" etc), but should be applied to all Don't Worry About The Vase newsletters.
 
-- Start with a "Key points" section: 5 to 8 bullets with the most important news and arguments, after applying the skip rules below.
-- Then cover the sections worth reading, keeping the original section headings so I can find my place in the original.
-- Aim for roughly a quarter of the original length, or less.
-- After the main sections, add "Also notable" with at most 5 one-line items taken from skipped sections (see below). Leave it out if nothing qualifies.
-- End with one line listing the headings of the sections you skipped.
+## Filtering
 
-## Sections to skip
+Generate the new newsletter from the existing newsletter, in the same order. So you'll go through it section by section, deciding which things to filter out:
+- Copy the preamble section without filtering.
+- Copy each section, filtering out stuff I don't want to read.
 
-Always skip these recurring sections (match them loosely by name and topic):
+### Things that should be usually filtered out
+
+Usually skip these recurring sections or topics:
 
 - On Your Marks (benchmarks)
 - Deepfaketown and Botpocalypse Soon
@@ -30,11 +30,13 @@ Always skip these recurring sections (match them loosely by name and topic):
 - Aligning a Smarter Than Human Intelligence is Difficult
 - "People just say things" style sections: quotes and reactions with no new information
 
-Also skip other sections, and individual items inside the sections you keep, when they fall under the same reasons. My reasons, in my words:
+Keep the Lighter Side. 
+
+My reasons, in my words:
 
 > Some of these I skip because I'm less interested or they are too detailed. Some I skip because I care a lot but they are too depressing and I can't do anything about them.
 
-Exception: an item from a skipped topic that is unusually prominent, interesting or important can still appear, but only as one of the at most 5 one-liners in "Also notable", stated plainly and without alarm.
+Exception: an item that is unusually prominent, interesting or important can still appear, but that should be rare. Just a handful of these per newsletter.
 
 ## Tone
 
@@ -44,13 +46,5 @@ What I don't like about the original, in my words:
 
 So:
 
-- Write in plain, neutral prose. No sarcasm, snark, in-jokes or catchphrases.
-- Drop items whose main point is that someone is wrong or foolish. If a disagreement is substantive, state the other person's view fairly and in its strongest form first, then Zvi's view.
-- Mark Zvi's opinions as his ("Zvi thinks..."), with the confidence the evidence supports. Say where something is uncertain, disputed or just one person's claim. Don't swing the other way into constant hedging.
-- Never insult or mock anyone, and don't characterize people's motives.
-
-## Sources, links and images
-
-- When the post quotes a long thread or tweet, summarize it in a sentence and keep the link instead of reproducing it.
-- Keep the links that support important claims.
-- Keep images and charts that carry information; drop memes and decorative images.
+- Just be a bit less obnoxious. Like a normal person would.
+- Drop items whose main point is that someone is wrong or foolish.
