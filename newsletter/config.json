@@ -11,7 +11,7 @@
   ],
   "model": "claude-opus-5-5",
   "effort": "medium",
-  "chunk_chars": 60000,
+  "chunk_chars": 250000,
   "max_posts_per_run": 3,
   "first_run_backlog": 1,
   "send_email": true,

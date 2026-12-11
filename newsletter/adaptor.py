@@ -300,6 +300,8 @@ def build_user_message(reader_prompt: str, post: Post, chunk: str, idx: int, tot
             "Adapt only the text in this part. "
             + ("Write any opening summary the instructions ask for at the start of this part. " if idx == 1 else
                "Do not write an introduction or an overall summary; continue as if mid-document. ")
+            + ("" if idx == total else
+               "Do not write any closing sections the instructions ask for (they come at the end of the last part). ")
             + "Here is the outline of the whole post for context:\n<outline>\n" + full_outline + "\n</outline>"
         )
     parts.append("<post>\n" + chunk + "\n</post>")
@@ -467,6 +469,7 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
 
     if dry_run:
         PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+        fname = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d-%H%M-") + slugify(post.title) + ".html"
         out = PREVIEW_DIR / fname
         out.write_text(render_page(post, body, None, for_email=False))
         (PREVIEW_DIR / (fname[:-5] + ".md")).write_text(adapted_md)
