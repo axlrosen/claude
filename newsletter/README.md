@@ -27,6 +27,13 @@ To have a post redone with the new prompt and emailed, run the workflow by hand
 (Actions tab, "Newsletter adaptor", "Run workflow") with mode `latest`, or mode
 `url` and the post's URL.
 
+## Catching up on older posts
+
+Run the workflow by hand with mode `backfill` and a number of days. It adapts
+every post from that period for the web copy (no email) and marks the rest of
+the feed as seen. A pushed commit whose message contains `[backfill 7]` does the
+same. All adapted posts are listed at `https://axlrosen.github.io/claude/newsletter/`.
+
 ## Adding another newsletter
 
 Add an entry to `feeds` in `config.json` with the feed URL (Substack feeds are

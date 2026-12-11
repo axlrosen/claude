@@ -72,6 +72,7 @@ class Post:
     link: str
     published: str
     html: str
+    published_at: dt.datetime | None = None
 
 
 def _download(url: str) -> bytes:
@@ -115,6 +116,7 @@ def _posts_from(parsed, feed_name: str) -> list[Post]:
                 title=html.unescape(e.get("title", "(untitled)")),
                 link=e.get("link", ""),
                 published=e.get("published", ""),
+                published_at=dt.datetime(*e.published_parsed[:6], tzinfo=dt.timezone.utc) if e.get("published_parsed") else None,
                 html=body,
             )
         )
@@ -460,14 +462,18 @@ def send_email(cfg: dict, post: Post, page_html: str, markdown_text: str) -> Non
 def update_site_index(state: dict) -> None:
     entries = sorted(state.get("published", []), key=lambda e: e["date"], reverse=True)
     items = "\n".join(
-        f'<li><a href="posts/{html.escape(e["file"])}">{html.escape(e["title"])}</a> '
-        f'<span class="meta">{html.escape(e["feed"])} · {html.escape(e["date"][:10])}</span></li>'
+        f'<li><a href="posts/{html.escape(e["file"])}">{html.escape(e["title"])}</a>'
+        f'<div class="byline">{html.escape(e["feed"])} · {html.escape(e["date"][:10])} · '
+        f'<a href="{html.escape(e["original"], quote=True)}">original</a></div></li>'
         for e in entries
     )
     (SITE_DIR / "index.html").write_text(f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adapted newsletters</title><style>{PAGE_CSS} li{{margin:0.5em 0;}}</style></head>
-<body><div class="wrap"><h1>Adapted newsletters</h1><ul>
+<title>Adapted newsletters</title>{FONT_LINK}<style>{PAGE_CSS}
+ul.posts{{list-style:none;padding:0;}} ul.posts li{{margin:0 0 22px;}}
+ul.posts > li > a{{font-family:{SANS};font-weight:700;font-size:21px;text-decoration:none;}}
+ul.posts .byline a{{color:#757575;}}</style></head>
+<body><div class="masthead">Adapted newsletters</div><div class="wrap"><ul class="posts">
 {items}
 </ul></div></body></html>
 """)
@@ -486,7 +492,7 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
     adapted_md = rewrite_post(client, cfg, reader_prompt, post, text)
     body = detokenize(adapted_md, assets)
 
-    date = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    date = (post.published_at or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d")
     fname = f"{date}-{slugify(post.title)}.html"
     base = (cfg.get("pages_base_url") or "").rstrip("/")
     web_url = f"{base}/posts/{fname}" if base and cfg.get("publish_web", True) else None
@@ -512,9 +518,9 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
     if cfg.get("publish_web", True):
         (SITE_DIR / "posts").mkdir(parents=True, exist_ok=True)
         (SITE_DIR / "posts" / fname).write_text(render_page(post, body, None, for_email=False))
-        state.setdefault("published", []).append(
-            {"title": post.title, "feed": post.feed_name, "date": date, "file": fname, "original": post.link}
-        )
+        published = [e for e in state.get("published", []) if e["file"] != fname]
+        published.append({"title": post.title, "feed": post.feed_name, "date": date, "file": fname, "original": post.link})
+        state["published"] = published
         update_site_index(state)
 
 
@@ -533,6 +539,8 @@ def main() -> int:
     ap.add_argument("--url", help="process this post (must be in a configured feed), even if already seen")
     ap.add_argument("--latest", action="store_true", help="process the newest post of each feed, even if already seen")
     ap.add_argument("--no-email", action="store_true", help="don't send email")
+    ap.add_argument("--since-days", type=int, help="(re)process every post from the last N days and mark the whole feed as seen; no email unless --email")
+    ap.add_argument("--email", action="store_true", help="with --since-days, also email each post")
     args = ap.parse_args()
 
     import anthropic
@@ -541,7 +549,7 @@ def main() -> int:
     state = load_json(STATE_PATH, {})
     state.setdefault("seen", {})
     client = anthropic.Anthropic()
-    send = cfg.get("send_email", True) and not args.no_email
+    send = cfg.get("send_email", True) and not args.no_email and (args.email or not args.since_days)
     failures = 0
 
     for feed_cfg in cfg["feeds"]:
@@ -558,6 +566,11 @@ def main() -> int:
             todo = [p for p in posts if p.link.rstrip("/") == want or slugify(p.title) in want]
         elif args.latest:
             todo = posts[:1]
+        elif args.since_days:
+            cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=args.since_days)
+            todo = [p for p in posts if p.published_at and p.published_at >= cutoff]
+            if not args.dry_run:  # older posts count as seen, so the next run doesn't email them
+                seen.extend(k for k in map(post_key, posts) if k not in seen)
         elif not seen:
             # First run for this feed: only adapt the newest post(s), mark the rest as seen.
             backlog = cfg.get("first_run_backlog", 1)
@@ -566,7 +579,9 @@ def main() -> int:
                 seen.extend(post_key(p) for p in posts[backlog:])
         else:
             todo = [p for p in posts if post_key(p) not in seen]
-        todo = list(reversed(todo[: cfg.get("max_posts_per_run", 3)]))  # oldest first
+        if not args.since_days:
+            todo = todo[: cfg.get("max_posts_per_run", 3)]
+        todo = list(reversed(todo))  # oldest first
         print(f"{url}: {len(posts)} posts in feed, {len(todo)} to adapt", flush=True)
 
         for post in todo:

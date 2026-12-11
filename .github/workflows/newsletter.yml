@@ -6,13 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "new = only unseen posts; latest = redo newest post; url = redo the post below"
+        description: "new = only unseen posts; latest = redo newest post; url = redo the post below; backfill = every post from the last N days (web only)"
         type: choice
-        options: [new, latest, url]
+        options: [new, latest, url, backfill]
         default: new
       post_url:
         description: "Post URL (for mode=url)"
         required: false
+      days:
+        description: "Days to go back (for mode=backfill)"
+        required: false
+        default: "7"
       dry_run:
         description: "Preview only: don't email, publish or save state"
         type: boolean
@@ -32,7 +36,7 @@ concurrency:
 jobs:
   adapt:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions:
       contents: write
     outputs:
@@ -54,13 +58,18 @@ jobs:
           MODE: ${{ inputs.mode }}
           POST_URL: ${{ inputs.post_url }}
           DRY_RUN: ${{ inputs.dry_run }}
+          DAYS: ${{ inputs.days }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           args=()
-          if [ "$EVENT" = "push" ]; then
+          if [ "$EVENT" = "push" ] && [[ "$COMMIT_MSG" =~ \[backfill\ ([0-9]+)\] ]]; then
+            args+=(--since-days "${BASH_REMATCH[1]}")
+          elif [ "$EVENT" = "push" ]; then
             args+=(--latest --dry-run)
           else
             [ "$MODE" = "latest" ] && args+=(--latest)
             [ "$MODE" = "url" ] && args+=(--url "$POST_URL")
+            [ "$MODE" = "backfill" ] && args+=(--since-days "${DAYS:-7}")
             [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
           fi
           python newsletter/adaptor.py "${args[@]}"
