@@ -463,6 +463,14 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
 
 
 
+def report_error(text: str) -> None:
+    """Print an error; inside GitHub Actions it also shows as an annotation on the run page."""
+    print(f"ERROR: {text}", file=sys.stderr, flush=True)
+    if os.environ.get("GITHUB_ACTIONS"):
+        one_line = text.replace("%", "%25").replace("\r", "").replace("\n", " ")
+        print(f"::error::{one_line[:1000]}", flush=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="write a preview to newsletter/preview/, send nothing, save no state")
@@ -482,7 +490,12 @@ def main() -> int:
 
     for feed_cfg in cfg["feeds"]:
         url = feed_cfg["url"]
-        posts = fetch_feed(url)
+        try:
+            posts = fetch_feed(url)
+        except Exception as e:
+            failures += 1
+            report_error(f"Could not fetch {url}: {e!r}")
+            continue
         seen = state["seen"].setdefault(url, [])
         if args.url:
             todo = [p for p in posts if p.link.rstrip("/") == args.url.rstrip("/")]
@@ -504,7 +517,7 @@ def main() -> int:
                 process(post, feed_cfg, cfg, state, client, dry_run=args.dry_run, send=send)
             except Exception as e:  # keep going with other posts; retry this one next run
                 failures += 1
-                print(f"  FAILED: {e!r}", file=sys.stderr, flush=True)
+                report_error(f"Failed on '{post.title}': {e!r}")
                 continue
             if not args.dry_run and post.guid not in seen:
                 seen.append(post.guid)
