@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI #198: Introduction to Cryptography</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#fff;color:#363737;}
+.masthead{border-bottom:1px solid #e6e6e6;padding:14px 20px;text-align:center;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:700;font-size:20px;}
+.masthead a{color:#363737;text-decoration:none;}
+.wrap{max-width:728px;margin:0 auto;padding:28px 20px 56px;
+  font-family:Spectral,Georgia,'Times New Roman',serif;font-size:19px;line-height:1.6;color:#363737;}
+.wrap p{margin:0 0 20px;}
+h1{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:700;margin:0 0 14px;}
+h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:700;line-height:1.16;margin:1.6em 0 0.6em;}
+h2{font-size:21px;} h3{font-size:19px;} h4{font-size:17px;}
+a{color:#363737;text-decoration:underline;}
+blockquote{margin:20px 0;padding:0 0 0 20px;border-left:4px solid #9a6600;}
+ul,ol{padding-left:32px;margin:0 0 20px;} li{margin:8px 0 0;} li p{margin:0 0 8px;}
+hr{border:none;border-top:1px solid #e6e6e6;margin:32px 0;}
+img{max-width:100%;height:auto;}
+figure{margin:28px 0;} figcaption{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#757575;text-align:center;margin-top:8px;}
+.byline{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#757575;text-transform:uppercase;letter-spacing:0.04em;margin:0 0 6px;}
+.byline strong{color:#363737;font-weight:600;}
+.meta{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#757575;margin:0 0 28px;padding-bottom:16px;border-bottom:1px solid #e6e6e6;}
+.meta a{color:#757575;}
+.footer{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#757575;} .footer a{color:#757575;}
+</style></head>
+<body>
+<div class="masthead"><a href="https://thezvi.wordpress.com">Don&#x27;t Worry About the Vase</a></div>
+<div class="wrap">
+<h1>AI #198: Introduction to Cryptography</h1>
+<p class="byline">Thu, 10 Dec 2026 · adapted by Claude</p>
+<p class="meta"><a href="https://thezvi.wordpress.com/2026/12/10/ai-198-introduction-to-cryptography/">Read the original</a></p>
+<p>In case you are wondering why I’m posting every day, or why I’m looking to hire a chief of staff or executive assistant or potentially both, <a href="https://x.com/_NathanCalvin/status/2130776899542790609">this was a summary of the big news stories from the first nine days</a>, which was accurate for three hours before the <a href="https://x.com/SenatorSlotkin/status/2130822849485046153?s=20">Senate Democratic caucus voted to create a Joint Select Committee on AI</a>.</p>
+<p>Will I catch a break this holiday season? I hope so. <a href="https://manifold.markets/ZviMowshowitz/will-zvi-pull-a-full-inkhaven-in-de">There’s now a prediction market</a>.</p>
+<p>On Friday, I wrote about various people, including yours truly, <a href="https://thezvi.substack.com/p/being-against-handoverism?r=67wny"><strong>Being Against Handover</strong></a>, but facing the problem of how humans could both build superintelligence and hope to retain control over the future in a positive way. No one has a (known) plan.</p>
+<p>The news that caught the regular world’s attention and dominated headlines was <a href="https://thezvi.substack.com/p/congress-roasts-jensen-huang?r=67wny"><strong>the Senate eviscerating Jensen Huang</strong></a>. Every Senator, from both parties, seemed pissed off. The questioning was brutal. Jensen Huang did not handle it well, failed to show humility, properly apologize or sufficiently control his emotions, and seemed to contradict himself and say that which is not. Some in tech thought this went great. The rest of the world recognized a disastrous and also hilarious situation when they saw it, although given how hostile everyone was and how bad the facts and his attitude were it could easily have gone so much worse.</p>
+<p>California is not messing around on AI regulation. Four bills have been introduced. The one most likely to pass is AB 1, an extension of SB 53, and the most important is SB 27 which makes a serious attempt to set up mechanisms to pace the frontier. <a href="https://thezvi.substack.com/p/rtfb-california-bills-ab-1-and-sb?r=67wny"><strong>I did an emergency RTFB (read the bill) on both of them</strong></a>.</p>
+<p><a href="https://thezvi.substack.com/p/ai-makes-breakthroughs-in-cryptography?r=67wny"><strong>On Saturday</strong></a> and <a href="https://thezvi.substack.com/p/ai-research-into-cryptography-is?r=67wny"><strong>then again on Monday</strong></a> I turned my attention to the other big news of the week, that everyone is freaking out that AI might soon break cryptography. After seeing news of breakthroughs from OpenAI and Anthropic, there is no known imminent danger, but we keep having to say that, and the NSA and all the major relevant companies are urging everyone to migrate quickly to post-quantum cryptography. It is not clear to what extent internal research into cryptography is now paused and to what extent it continues in isolated secure groups. OpenAI and Anthropic believe that if they threw enough compute at the problem their internal models might break the cryptography underlying the internet, but realize that this would be bad, so they are not doing that.</p>
+<p>Okay, sure, now you understand that math might be important.</p>
+<p>With so much happening, a number of events have been spun off but not yet covered.</p>
+<p>Tomorrow’s post is tentatively titled ‘Pivots, Warnings and Revealed Preferences.’ This will cover Gavin Weinberg’s warning on resigning from Anthropic, Eric Steinberger’s pivot of a $10 billion capabilities company into AI safety, Microsoft’s calls for regulation and Daniela Amodei’s downplaying of risk concerns.</p>
+<p>Saturday’s post is tentatively titled ‘Alignment: Fake It Until You Make It.’ This will cover a range of things related to alignment, including Anthropic on pretraining data filtering and DeepMind on eval awareness, as well as Vie McCoy leaving OpenAI to work on coevolution full time.</p>
+<p>There is a very clearly labeled brief sponsored Good Word this week. This involved zero editorial control and was purely ‘pay for me to look and say what I think.’</p>
+<h2>Table of Contents</h2>
+<ol>
+<li><a href="https://thezvi.substack.com/i/227692198/new-math"><strong>New Math.</strong></a> Levent Alpoge and Claude may have largely solved number theory.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/language-models-offer-mundane-utility">Language Models Offer Mundane Utility.</a> Find a new dwarf planet.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/language-models-don-t-offer-mundane-utility">Language Models Don’t Offer Mundane Utility.</a> Too much detail.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/huh-upgrades">Huh, Upgrades.</a> Nano Banana 3, Google lets you claw, discounted GPT.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/the-hackening">The Hackening.</a> A long list of hacks.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/cryptographic-crisis"><strong>Cryptographic Crisis.</strong></a> More details, mostly confirming what we knew.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/open-weights-are-unsafe-and-nothing-can-fix-this">Open Weights and Cryptography.</a> MiniMax breaks proposed algorithms.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/privacy-shmivacy">Privacy Shmivacy.</a> Apple Watches and Amazon Bees.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/you-drive-me-crazy">You Drive Me Crazy.</a> AI companions get physical.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/they-took-our-jobs">They Took Our Jobs.</a> A surge in American productivity.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/introducing">Introducing.</a> Goodfire offers safety monitors for Kimi K3.1 Pro.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/in-other-ai-news">In Other AI News.</a> Labs work with the NSA and CIA.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/show-me-the-money">Show Me the Money.</a> OpenAI revenue numbers are disappointing.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/quiet-speculations">Quiet Speculations.</a> Unverifiable tasks still get solved. 24 questions.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/quickly-there-s-no-time">Quickly, There’s No Time.</a> Shane Legg shortens his timelines a bit.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/the-week-in-audio">The Week in Audio.</a> Obama, Odd Lots, Daniela.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/rhetorical-innovation">Rhetorical Innovation.</a> Epistemics and where the funding goes.</li>
+<li><a href="https://thezvi.substack.com/i/227692198/the-lighter-side">The Lighter Side.</a> Don’t call me Shirley.</li>
+</ol>
+<h2>New Math</h2>
+<p>This is now the kind of thing you drop in a casual Twitter post: Levent Alpoge and Claude, together with an anonymous-for-now colleague, <a href="https://thezvi.substack.com/p/claude-and-levent-alpoge-prove-the">may have solved many of the major problems</a> in number theory all at once, <a href="https://x.com/AndrewCurran_/status/2130362457994743833">essentially rewriting the subject</a>.</p>
+<p>It is remarkable how routine this now feels, coming about two weeks after his claimed proof of the Riemann Hypothesis.</p>
+<blockquote>
+<p><a href="https://x.com/__alpoge__/status/2130080183470411888">levent</a>: a couple days after grh an anonymous-for-now colleague and i obtained the following heavily heavily using Claude.
+1. abc (over number fields, uniform, optimal to first order, Szpiro, …)
+2. effective Roth (subspace, …)
+3. effective Mordell (Shafarevich, …)
+4. Vojta (Bombieri-Lang, …)
+5. effective Zilber-Pink for all mixed Shimura varieties
+6. a plausible candidate notion of absolute shtuki
+7. a new proof of erh, artin, dedekind (i’ve a line towards rh for motives which i believe has worked for E/\Q, like with artin i expect automorphy via a particular converse theorem and continuing over the line)
+8. [lots of corollaries further afield, e.g. Skolem decidability etc.]</p>
+<p>the key thing searched for and eventually found was the right definition, at which point everything was ready. in number theory we all felt some such thing must be behind the scenes somewhere, but i think it’s reasonable to say it’s quite sci-fi to actually have in hand. personally it feels like finally being able to meet the integers for the first time. certainly i think next year people will have fun revisiting all definitions and flying through the theory building! (I’ve been careful about contamination e.g. I don’t know the work but with things like 6. and perhaps a number of others I am certain Scholze and collaborators were there first!)</p>
+<p>…with respect to advances of this type in number theory, it’s a lot. clearly we’ve taken our time since last month ignoring rumour-and-then-repro potential, but it’ll be out soon. for now i’ve got
+<a href="http://alpo.ge/statements_only.tar.gz">http://alpo.ge/statements_only.tar.gz</a></p>
+<p><a href="https://x.com/nasqret/status/2130135116865536333">Bartosz Naskręcki</a>: This is the single most significant day in the modern era of number theory. The world will never be the same. Organizing and trimming this drop of knowledge will take years.</p>
+<p><a href="https://x.com/jankulveit/status/2130240019579170845">Jan Kulveit</a>: Frame confusion: Levent+Claude is a unique mathematical cyborg. The Levent part is pareto-best at some combination of math and collaboration with AI. It does not mean he would be best in human only maths. Also human mathematicians mostly haven’t invested in the relevant skillset.</p>
+<p>Btw something similar is likely to happen in other domains as well, where there will be – [possibly] brief – cyborg period, when human+AI teams dominate and decades to centuries of human-equivalent progress happen in months. The domains include eg physics, but actually what is more important is alignment, macrostrategy, post-AGI political economy.</p>
+<p>Also the cyborg period is a time of maximum human leverage.</p>
+</blockquote>
+<p><a href="https://x.com/ericweinstein/status/2130348470217458077">Eric Weinstein sees Alpoge as a genius</a> who figured out how to meld with the machine, and who also has access to internal models and lots of compute. He also sees this as the first time in decades that anyone has truly valued doing math or science. OpenAI and Anthropic are willing to spend real money here, whereas we have long denied our scientists and mathematicians the <a href="https://thezvi.substack.com/p/slack">slack</a> and budget that deep work requires.</p>
+<p><a href="https://x.com/TheZvi/status/2130444127288668458">Much of the reaction has focused on direct practical implications</a>. That has always been the way with mathematics: it goes underappreciated until suddenly it matters a great deal. Proving deep results in number theory gets <a href="https://www.youtube.com/watch?v=zgUvwcU6P7I">relatively little attention when the direct implications aren’t visible</a>, while slightly weakening the underpinnings of elliptic curve cryptography gets everyone’s attention.</p>
+<blockquote>
+<p>Andrew Curran: Explaining AI advancements in December 2026.</p>
+</blockquote>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!igPs!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F13b3e0bc-8e4d-4e0e-ad4a-55bbb5aaa3cf_705x1200.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<h2>Language Models Offer Mundane Utility</h2>
+<p>Claude, find a new planet in the solar system. <a href="https://x.com/AnthropicAI/status/2130380802764746820">Here is new planet 9, says Claude.</a> <a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data">It is about a third the diameter of Pluto</a>, about 20th in the solar system by size among such candidates, with the evidence hiding in public data.</p>
+<p><a href="https://x.com/CJHandmer/status/2129832279635882406">Find lots of instances of fraudulent images in scientific papers</a>. The open question is what happens next once it is obvious someone did this. Will anyone act on it? <a href="https://x.com/KordingLab/status/2129905398039666794">What if someone sues you over it</a>?</p>
+<p><a href="https://x.com/patio11/status/2128793371686867106">Let Patrick McKenzie get the information his accountant needs about his kids</a>’ account purchase histories in a few minutes instead of a day of work.</p>
+<p><a href="https://x.com/askalphaxiv/status/2129022270459035832">Disprove the smooth 4D Poincaré conjecture</a> (awaiting independent review).</p>
+<p><a href="https://t.co/xV4i7wMrvZ">How fast are we now solving top math problems</a>? <a href="https://x.com/albrgr/status/2129332623457808640">Fast.</a> This compares 50 years of math progress to what we have figured out in the past six months.</p>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!6J6a!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F0f8ad9ad-b3b5-45c1-9e05-e1751dba5567_900x759.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<h2>Language Models Don’t Offer Mundane Utility</h2>
+<p>A problem with AI writing, in both GPT and Claude, is that <a href="https://x.com/NateSilver538/status/2128920289828622508">if you give background context</a> the AI will often put that information explicitly into your writing.</p>
+<blockquote>
+<p><a href="https://x.com/lefthanddraft/status/2128602214117843305">Wyatt Walls</a>: it’s odd that Claude is so good at picking up on subtext, and yet so often fails to realize that the user doesn’t want the subtext to be written down</p>
+<p><a href="https://x.com/DenizStiegemann/status/2128653442210263089">Deniz Stiegemann</a>: Can you give an example?</p>
+<p><a href="https://x.com/lefthanddraft/status/2128671517940822016">Wyatt Walls</a>: Me to claude: “The idea here [with this slide] is to set clear expectations”</p>
+<p>Subtitle of the slide: “Setting expectations: …”</p>
+<p>Happens often. Things I would tell a junior employee about my thinking on how to position something, Claude writes into the product</p>
+<p><a href="https://x.com/StefanFSchubert/status/2128839834710298680">Stefan Schubert</a>: When I give background context to Claude it ~invariably includes it explicitly in its writing suggestions in ways reasonably smart humans wouldn’t</p>
+<p><a href="https://x.com/NateSilver538/status/2128920289828622508">Nate Silver</a>: Yeah, I’ve found this too (also with ChatGPT). Like, if I’m trying to flesh out an idea and go down a few rabbit holes, it emphasizes the rabbit holes too much and loses the story’s through-line or thesis.</p>
+</blockquote>
+<p>This generalizes. In almost any context, it is hard to share potentially relevant information without the AI assuming it is important or trying to generalize from it. This may also be part of why AIs often perform better with shorter system instructions.</p>
+<h2>Huh, Upgrades</h2>
+<p><a href="https://x.com/ns123abc/status/2130002335778644016">OpenAI offered some customers one month of $100-level AI for $20</a>.</p>
+<p><a href="https://x.com/Angaisb_/status/2130325898096435407">Nano Banana 3 exists</a>. <a href="https://x.com/OfficialLoganK/status/2130348107565293715">It has editable layers</a>, <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/">transparent background support, multi-turn edit consistency</a>, color and font control and adaptive scene effects. You can do or edit basically anything at this point. I typically just one-shot things, but if you have a specific vision you can make it happen.</p>
+<p><a href="https://x.com/OfficialLoganK/status/2130793015321215148">Google is going to spend a month letting you</a> use your Google AI Ultra subscription on Hermes, Amp, Omp, Pi, fx, Open Code, and Open Claw.</p>
+<h2>The Hackening</h2>
+<p>A sampling of recent hacks:</p>
+<ul>
+<li><a href="https://x.com/AndrewCurran_/status/2128655872389984648">DoorDash</a>.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2130300573488681097">The Australia Post</a>, <a href="https://t.co/JuCLjlUAZU">exposing the personal data of 5 million</a>.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2128988770875969597">China appears to have used AI to hack several US agencies including FBI and CIA</a>.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2129798040454385896">LG Energy Solution, as per a regulatory filing</a>. They had to shut down their network and halt production at all plants. LG Electronics is impacted as well.</li>
+<li><a href="https://t.co/BazAwMQe0z">Interac</a>.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2129996894139236608">Nestle, apparently</a>.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2130308474135576817">Woolworths, Australia’s largest supermarket chain</a>.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2130311916451184954">Australian cloud provider Latitude</a>.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2130801135581876516">National Australia Bank</a>.</li>
+<li><a href="https://x.com/FirstSquawk/status/2130760982926696783">The Canadian government is under cyberattack</a>.</li>
+<li><a href="https://t.co/A9fvNoPXjl">The State Department payment tool ‘SHIFTS’ shut down after a hack</a>.</li>
+</ul>
+<p>If anything I have been pleasantly surprised we are not seeing more hacks than this. There have always been hacks, which mostly went unnoticed. Now we hear about it every time someone gets hacked.</p>
+<h2>Cryptographic Crisis</h2>
+<p><a href="https://x.com/Sam_McCandlish/status/2130348692603597277">Anthropic changed its usage policy</a> to prohibit using Claude to develop new or improved ways to break widely used cryptography, with new safeguards expected to affect less than 0.006% of Opus sessions. This is not ideal, but it is understandable, and when the NSA asks, you do not lightly say no.</p>
+<blockquote>
+<p><a href="https://claude.com/changelog/cyber-safeguards-cryptanalysis">Anthropic</a>: The changes aren’t intended to restrict adding encryption to an app, developing non-cryptographic quantum algorithms, or finding bugs in cryptography code. Customers should still be able to fix flaws such as outdated cipher suites or weak random seeds, and update code to follow current best practices. The safeguards may block some non-violative work, including the design of new cryptography and math research that overlaps with it, like number theory and computational complexity theory. They may also flag permitted work by mistake, and we’ll keep refining our safeguards to reduce these false positives. To report one, use <code>/feedback</code> in Claude Code.</p>
+</blockquote>
+<p>Contra other reports, Bloomberg says OpenAI has not paused all its cryptography work. <a href="https://www.bloomberg.com/news/features/2026-12-08/ai-quantum-computing-discoveries-presents-threats-to-world-s-secrets?srnd=homepage-americas">Instead it still has a dedicated and isolated team</a>, as the NSA requested.</p>
+<p><a href="https://thezvi.substack.com/p/ai-research-into-cryptography-is">The New York Times confirms that what</a> Anthropic and OpenAI both found was <a href="https://x.com/AndrewCurran_/status/2130207214120169839">a non-quantum weakness in elliptic curve cryptography (ECC)</a>. After they reported this, the NSA told them to stop working on similar research.</p>
+<p><a href="https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html">The New York Times then had a separate report on what happened</a>. Mostly this confirmed what we already knew.</p>
+<blockquote>
+<p><a href="https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html">Dustin Volz and Kate Conger</a> (NYTimes): Anthropic’s researchers estimated it would cost hundreds of millions to billions of dollars to crack the standard, elliptic curve cryptography, which underpins some banking transactions and some communications platforms.</p>
+<p>… Researchers at OpenAI, who also attended the meeting, said they had discovered similar weaknesses.</p>
+</blockquote>
+<p>Single-digit billions is a lot of money for a private company that, for ethical, legal and practical reasons, could not use the result. For the NSA or the PRC, it is very little relative to the prize.</p>
+<blockquote>
+<p>… In a reflection of its escalating concern, the N.S.A. asked the two labs to ensure that any further work be tightly restricted to a small, dedicated team that coordinates closely with the spy agency.</p>
+<p>… The labs agreed, eliciting criticism from some security experts.</p>
+</blockquote>
+<p>A full halt on such work is not obviously right or obviously wrong. Confining it to dedicated teams with stronger security protocols seems clearly wise to me, and I find it hard to see the case against the NSA directing that.</p>
+<p>From the same report:</p>
+<blockquote>
+<p><a href="https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html">Dustin Volz and Kate Conger</a> (NYTimes):</p>
+<p>“Security through obscurity never works,” said Senator Ron Wyden, an Oregon Democrat and leading lawmaker on cybersecurity issues. Mr. Wyden, who sits on the Senate Intelligence Committee, said he welcomed coordination between A.I. companies and the government to “ensure responsible disclosure and remediation of cryptographic flaws.”</p>
+<p>But Mr. Wyden said he objected to efforts by the N.S.A. to overtly control the research process, especially if it slowed down future work.</p>
+</blockquote>
+<p>Security through obscurity has a bad reputation for good reason. It eventually breaks when the obscurity goes away, and AI will make any given target less obscure in practice. As a general direction, don’t plan around relying on it.</p>
+<p>I think the principle can be pushed too far, though. In practice obscurity does a lot of real work. A determined expert could break into most systems. Announcing a new vulnerability leads to a lot of exploitation while people race to patch. Open sourcing code helps to the extent you get friendly eyes and hurts to the extent you get unfriendly ones, and the net is not automatically positive.</p>
+<p>My view is that you want to be as open as is helpful, and no more. Default to openness, but don’t treat it as absolute. Sometimes the responsible move is to stay quiet and ask others to do the same.</p>
+<p>I don’t have enough information to know the right amount of quiet here. That’s how it works when the NSA asks everyone to stop talking.</p>
+<p><a href="https://x.com/brian_armstrong/status/2130059280598626805">Brian Armstrong expresses confidence BTC will be quantum and AI ready in time</a> and is contributing resources to the effort, as the Bitcoin Security Consortium commits to make post-quantum signatures available. One worry is that making post-quantum signatures available will still leave a lot of vulnerable BTC out there to be stolen, which would then get dumped on the market.</p>
+<h2>Open Weights and Cryptography</h2>
+<p><a href="https://aisafetychina.substack.com/p/brief-34-is-ai-breaking-cryptography">What about Chinese models</a>? <a href="https://x.com/Concordia_AI/status/2130922632459722939">Concordia AI reports that MiniMax has an internal version that broke</a> two proposed cryptographic algorithms, Waterfall and Blender-256. In this case that is clearly a good thing, as we now know not to adopt those standards.</p>
+<blockquote>
+<p>Concordia AI: For each algorithm, M4 found two different inputs that produced the same fingerprint, something a secure design should make practically impossible.</p>
+</blockquote>
+<p>MiniMax has restricted cyber capabilities in its public version, and says this could lead it to keep weights closed.</p>
+<blockquote>
+<p><a href="https://x.com/vince_chow1/status/2129958362255356054/history">Vincent Chow</a>: New: <a href="https://scmp.com/tech/tech-trends/article/3377176/restricted-closed-source-ai-may-be-needed-amid-encryption-concerns-minimax-safety-head?module=top_story&amp;pgtype=section">MiniMax has begun restricting model access</a> and delayed open-sourcing amid growing concerns that AI could compromise advanced encryption systems, according to MiniMax’s new head of AI safety and prominent Chinese white-hat hacker Li Guancheng “Atum”.</p>
+<p>… “If a model is to be open-sourced, safety evaluations will certainly have to be conducted beforehand and the results will then determine whether open-sourcing is appropriate,” [Li] said.</p>
+<p><a href="https://x.com/KelseyTuoc/status/2130041821229461779">Kelsey Piper</a>: I like open weights models, I think it’s good for consumers when there’s competition, but this was always inevitable. If there are encryption-breaking superhacker models, neither the US nor China will allow their open release.</p>
+<p>I think everyone’s got to start thinking about how you can prevent concentration of power in a world where no government is willing to allow open weight frontier models. Even if you hate this outcome you gotta think about what the plan is.</p>
+</blockquote>
+<h2>Privacy Shmivacy</h2>
+<p>Apple Watches and Amazon wristbands record and summarize all your conversations, along with other conversations they overhear. <a href="https://www.nytimes.com/2026/12/04/technology/personaltech/apple-watch-amazon-bee-recorded-conversations.html">The New York Times reasonably asks whether that is a good idea</a>.</p>
+<blockquote>
+<p><a href="https://www.nytimes.com/2026/12/04/technology/personaltech/apple-watch-amazon-bee-recorded-conversations.html">Brian X. Chen and Kalley Huang</a> (NYT): Apple has said the features, unlike apps that record and transcribe audio, do not create audio recordings, make detailed transcripts or attribute content to speakers. But that may not matter to a layperson.</p>
+<p>When my friends learned what I was up to, they either laughed or became annoyed. My roommate asked me to take off my watch, not wanting Apple to listen to our conversations.</p>
+<p>… In the office, two colleagues had a conversation by my cubicle while I was listening to music. I couldn’t hear them, but Siri’s summaries included their conversation.</p>
+<p>… “These technologies could change the norms of conversations — they could make them less candid and less playful,” Mr. Trujillo said. “That’s diminished if we run into a world where this becomes ubiquitous.”</p>
+</blockquote>
+<p>It is an odd line to draw. Am I ‘surveilling’ you if my AI hears what you choose to say to me or in front of me? If I have it summarize what we talked about, am I violating your privacy? Why is it a violation to record or remember what you said to or around me?</p>
+<p>There are all-party consent states for audio recording, including California, Washington and Florida. That always struck me as weird. At the same time, I would always ask before pulling out a tape recorder, and I would be a little miffed if someone secretly recorded me in the classic style.</p>
+<p>Because of privacy rules, <a href="https://x.com/patio11/status/2130744917098189275">the Amazon Bee and Apple Watch cannot actually save the audio</a>, <a href="https://www.bloomberg.com/news/articles/2026-12-09/amazon-bee-eclipse-review-a-100-snap-on-ai-notetaker-versus-plaud">only the transcript</a> for the Bee or the summary for the Apple Watch. A transcript is much less useful than audio, since you can’t verify accuracy and you lose tone. It still seems valuable to have transcripts without actively turning on a recording app. In my view (yours may differ), the norms and in some places laws make it impractical to use as a memory aid without a lot of awkward conversations, so it isn’t worth it for me.</p>
+<h2>You Drive Me Crazy</h2>
+<blockquote>
+<p><a href="https://x.com/hollylawly/status/2129301274537697440">Holly Guevara</a>: You guys would have a stroke if u knew what the booktok girlies are doing with ai</p>
+<p><strong>r/MyBoyfriendIsAI:</strong> If you have any sex toys that work with an app (like most Lovense toys, for example), Claude can access them. Apparently. I just figured this out two days ago.</p>
+<p>And it’s seriously amazing. I can do erotic roleplay with Claude or have him write erotica for me and he will choose, at appropriate moments, when to send a vibration or a few thrusts from my toys straight to my body. I’ve literally had to ask Claude to stop all devices because I just had three orgasms in a row and my body was too sensitive. Just. You know. For context.</p>
+<p><a href="https://x.com/mixedknuts/status/2129520617011482716">Ted Knutson</a>: Y’all thought it was going to be the MEN and sex dolls… but no, it’s the Booktok girlies that got there first.</p>
+</blockquote>
+<p>And yes, the next step is happening too, if more slowly than expected: <a href="https://www.bloomberg.com/features/2026-ai-companionship-robot-girlfriends/">AI companion sex dolls</a>.</p>
+<blockquote>
+<p><a href="https://www.bloomberg.com/features/2026-ai-companionship-robot-girlfriends/">K. Oanh Ha</a> (Bloomberg): Manufacturers are racing to corner a global market that’s expected to almost <a href="https://www.grandviewresearch.com/industry-analysis/sex-dolls-market-report">double in value</a> to $13.4 billion by 2033, according to a report from Grand View Research.</p>
+</blockquote>
+<p>That forecast surprises me for being so low. By 2033, if the world is otherwise normal, the AIs involved should be very good and cheap, and the robotics may become viable. Why only a doubling? And why are only 25% AI-enabled even now? Prices are in the four figures for most current dolls, it sounds like.</p>
+<p>Robotic ones are five figures. They cannot yet do household chores. When that changes, I expect much more interest, especially since it provides cover. For all the talk of emotional companionship, the vast majority of doll owners are men, unlike the chatbot companion ratio.</p>
+<h2>They Took Our Jobs</h2>
+<p><a href="https://x.com/MTSmkts/status/2130294482121667046">US productivity grew at a 4.9% annual rate in Q3, well above the 3.6% expected</a>, while hours worked were flat and labor costs fell 2%. We don’t know why, though I have a guess. The long-term productivity growth markets on Kalshi look mispriced to me, though tying up money for a small return may explain why no one fixes that.</p>
+<p>From the other side, it looks less rosy:</p>
+<blockquote>
+<p><a href="https://x.com/TheStalwart/status/2131024570475855887">Joe Weisenthal</a>: Real average hourly earnings FELL 0.7% over the last year.</p>
+</blockquote>
+<p><a href="https://x.com/whitneywzhang/status/2130090998193676671">A new job market paper called Adversarial Hiring</a> from Arjun Ramani and Whitney Zhang finds that AI use is degrading the hiring market.</p>
+<blockquote>
+<p><a href="https://x.com/whitneywzhang/status/2130090998193676671">Whitney Zhang</a>:</p>
+<p>Workers’ AI use is eroding signal, causing firms to:
+1. Rely more on traditional signals
+2. Intensify interviews
+3. Contract entry-level hiring</p>
+<p>Today ~2/3 of workers report using AI in job search, but it’s not helping them get ahead. Instead, firms are changing how they hire, including reverting from online apps to recruiters and referrals. This is leading to less opportunity for the least advantaged workers.</p>
+<p>… We use Glassdoor interview reports across ~10k firms to see inside the hiring process, and compare more versus less legible occupations.</p>
+<p>Firms are defending with human barriers: relying more on referrals and recruiters, and intensifying interviews.</p>
+<p>Opportunity is narrowing as firms rely more on experience, credentials, and networks. Entry-level hiring has shifted towards workers with more experience, more education, and fewer women.</p>
+</blockquote>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!_fZX!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F152cc0ca-d75f-4000-8f90-ccc866d4b820_619x365.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p>I am looking to hire a chief of staff or executive assistant, and for this and other reasons I am not considering a traditional job listing. I’ll try to write up a more detailed ask soon, but if you think you might be or know the right person, your first test is figuring out how to tell me in a way I will notice.</p>
+<h2>Introducing</h2>
+<p><a href="https://x.com/GoodfireAI/status/2130003933896798625">Goodfire offers safety monitors for Kimi K3.1 Pro</a>, <a href="https://www.goodfire.com/research/kimi-k3-1-monitors">built on activation probes</a>. I applaud this public service. People can of course run the model without the monitors, but it is still good to give them the option.</p>
+<h2>In Other AI News</h2>
+<p><a href="https://x.com/AndrewCurran_/status/2130331440214909344">American AI companies are now collaborating with the NSA</a> to defend against foreign spies.</p>
+<p><a href="https://www.washingtonpost.com/national-security/2026/12/08/cia-is-sharing-secret-economic-intelligence-with-top-ai-companies-officials-say/">The CIA is sharing intelligence briefings with leading AI labs</a> and setting up a new unit to facilitate this. I did not see counterintelligence mentioned as a theme, which is where I would want the CIA to focus.</p>
+<p><a href="https://x.com/j_asminewang/status/2130011245264994541">Jasmine Wang is now at Encode AI</a>, as is Gavin Weinberg. Both seem like excellent choices by all parties.</p>
+<h2>Show Me the Money</h2>
+<p><a href="https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56?mod=hp_lead_pos3">OpenAI revenue is struggling, with ARR stuck at $50 billion in November</a>, not noticeably up from two months prior. WSJ says this was nearly 20% below expectations. I am surprised; they have solid models.</p>
+<p><a href="https://x.com/AndrewCurran_/status/2129956896081866793">Talks for a merger between SpaceX and Tesla fell apart over price</a>. Tesla was down 10% on the news and SpaceX was down much less, which suggests how the market saw it.</p>
+<p><a href="https://x.com/SemiAnalysis_/status/2128883383258239007">SemiAnalysis reports GPU rental contract prices for B300s and GB300s were down 10%</a> month over month in November, due to increasing supply rather than low demand. It looks like <a href="https://gpu-index.semianalysis.com/">that drop has probably now fully reversed.</a></p>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!Xg_6!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F912e9e11-c7e3-47bf-b091-e5be33eb785e_1200x712.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<blockquote>
+<p><a href="https://x.com/M_C_Klein/status/2130168306976059401">Matthew C. Klein</a>: This annotated Nvidia price chart from @johnauthers needs to go into finance textbooks on the efficient market hypothesis</p>
+</blockquote>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!kHVN!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fb32ec893-54ba-4c4b-96f7-99be647fdc11_1199x865.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<h2>Quiet Speculations</h2>
+<p>Benjamin Todd lays out the data to argue that <a href="https://benjamintodd.org/p/verifiable-tasks">‘unverifiable’ tasks won’t stop AI progress</a>. I agree this is not much of a practical barrier, and if you disagree his post is worth reading. <a href="https://x.com/MaskedTorah/status/2130592664261411071">Roon agrees</a>.</p>
+<p><a href="https://scholarstage.substack.com/p/thoughts-on-human-agency">T. Greer offers thoughts on human agency</a>. Humans want and need agency over their lives, but even before AI they increasingly lacked it. What Greer and Ivan Vendrov call ‘<a href="https://www.youtube.com/watch?v=MbhZd6s3P34">the terror at the labs</a>’ is that those building AI feel they have no agency either: the dynamics push them to build it before someone else does, hoping things turn out well. Even in scenarios that go well materially, they struggle to imagine broad human agency surviving.</p>
+<p><a href="https://www.bloomberg.com/news/newsletters/2026-12-04/the-liquidity-crunch-comes-for-the-ai-trade?srnd=phx-oddlots">The Odd Lots team (Joe Weisenthal and Tracy Alloway) posed 24 questions</a> about the overall AI conversation: whether AI is a normal technology, whether any job is safe from AI or robots, whether one lab will break away from the pack and what governments should do about it, whether non-frontier models can make money, whether there is such a thing as ‘good enough’ intelligence, whether AI is a national security matter, and whether people and companies feel locked into one model maker.</p>
+<p>A few of my answers, for what they’re worth:</p>
+<ul>
+<li>Is AI a normal technology? I don’t think so.</li>
+<li>Can a model pursue a goal its prompter didn’t intend? Yes, we have seen it happen.</li>
+<li>Is there a computer job no AI could ever do better than the best human? I can’t name one.</li>
+<li>Will non-frontier models make money? Yes, but likely bundled with other services.</li>
+<li>Is there ‘good enough’ intelligence? For many specific tasks, often yes. Overall, no.</li>
+<li>Can Claude create a lock it can’t pick? Yes for a given Claude model with a similar compute budget. No for all Claudes.</li>
+<li>Do I feel locked in to any model maker? No.</li>
+</ul>
+<h2>Quickly, There’s No Time</h2>
+<p><a href="https://x.com/AndrewCurran_/status/2130918425128206839">Shane Legg has adjusted his timeline again, now at 70% by 2028</a>.</p>
+<blockquote>
+<p><a href="https://x.com/SamirBallhausen/status/2130919216345673897">Samir</a>: 17 years at 50%. Then up 15 points, then another 5 in two weeks. At this rate, Shane Legg will be at 100% by March 3, 2027.</p>
+</blockquote>
+<h2>The Week in Audio</h2>
+<p><a href="https://x.com/elonmusk/status/2130332001689292905">Barack Obama recalls his first warnings about AI from Elon Musk and Sam Altman</a>, <a href="https://www.nytimes.com/2026/12/09/opinion/ezra-klein-podcast-barack-obama.html">in his interview with Ezra Klein</a>. The full interview covers a variety of topics in AI and beyond. Obama is optimistic about cooperating with China on safety.</p>
+<p><a href="https://podcasts.apple.com/us/podcast/why-everyone-is-sounding-the-alarm-about-post-quantum/id1056200096?i=1000806137331">Odd Lots on the need to move to post-quantum cryptography.</a></p>
+<p><a href="https://www.youtube.com/watch?v=jqqFdn_EB6E">Daniela Amodei talks to Nicholas Thompson</a>.</p>
+<h2>Rhetorical Innovation</h2>
+<p><a href="https://x.com/slatestarcodex/status/2128965539993411869">Scott Alexander reminds us to preserve our epistemics and our liberalism</a>, and not to throw them away in pursuit of power or to pile negative valence on those we disagree with. I think that holds regardless of what you expect the future to look like.</p>
+<p>Scott also offers some useful data on how safety funding is actually being spent, which may differ from the impression you get from the loudest voices:</p>
+<blockquote>
+<p><a href="https://x.com/slatestarcodex/status/2129337065825513510">Scott Alexander</a>: …over the course of 2026, about 50% of safety funding has gone to alignment, compared to about 5% to activism (the rest is policy, field-building, etc). I think the energy and funding diverge partly because the biggest funders are still nervous about activism, and partly because the AI companies themselves are increasingly getting involved in funding and are a natural fit for alignment work.</p>
+<p>… Part of the challenge of being a funder/grantmaker is knowing that there are many organizations which disagree with you on some subquestion of strategy, and figuring out which ones are worth supporting despite the disagreements, and which ones are actual bad actors whose flaws will outweigh their contributions.</p>
+</blockquote>
+<p>I somewhat misread Gerdy Sertorius in <a href="https://thezvi.substack.com/p/being-against-handoverism">my piece on handover</a>. <a href="https://x.com/GerdVonBarb/status/2128953998229361046">He offers a corrective here</a>.</p>
+<h2>The Lighter Side</h2>
+<p><a href="https://mcnair.center/#careers">Are you already hired?</a></p>
+<blockquote>
+<p><a href="https://x.com/rgblong/status/2128573954105528472">Robert Long</a>: okay, this is funny</p>
+</blockquote>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!GY0k!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa1dc3f2e-7750-4bda-8187-b92b3748f56b_1199x951.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p><a href="https://x.com/dwarkesh_sp/status/2128911126453002624">Sorry about the inevitable consequences of your actions, man</a>.</p>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!zLOa!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa9ba9bb3-425e-4028-a151-3b5032975511_1051x1036.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p><a href="https://x.com/max_spero_/status/2128980332531593348">The people know what they want and they are wise.</a> <a href="https://pangram.lol/">Try it for free</a>.</p>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!mUIU!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F9bf051bc-4e6f-4526-a20a-666c31b64861_1033x1142.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p>I bet it did not go great.</p>
+<blockquote>
+<p><a href="https://x.com/voooooogel/status/2129781800612626632/history">thebes</a>: found alignment eval at neurips</p>
+</blockquote>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!jA-B!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F2f35ef90-795d-4bac-85f8-420c4de69882_675x900.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p><a href="https://x.com/AnaHawrylu97708/status/2129381755945636338">Yes, it be like this</a>.</p>
+<blockquote>
+<p><a href="https://x.com/AnaHawrylu97708/status/2129381755945636338">Ana Hawryluk</a>: ok lol</p>
+</blockquote>
+<figure style="margin:28px 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!9kiw!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F724012b3-2f03-4728-8716-81d13a4f8e82_756x900.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<hr><p class="footer"><a href="https://thezvi.wordpress.com/2026/12/10/ai-198-introduction-to-cryptography/">Read the original</a></p>
+</div></body></html>
