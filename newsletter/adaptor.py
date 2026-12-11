@@ -487,14 +487,17 @@ def send_email(cfg: dict, post: Post, page_html: str, markdown_text: str) -> Non
 
 def update_site_index(state: dict) -> None:
     entries = sorted(state.get("published", []), key=lambda e: e["date"], reverse=True)
-    items = "\n".join(
-        f'<li><a href="posts/{html.escape(e["file"])}">{html.escape(e["title"])}</a>'
-        f'<div class="byline">{html.escape(e["feed"])} · {html.escape(e["date"][:10])} · '
-        f'<a href="{html.escape(e["original"], quote=True)}">original</a>'
-        + (f' · ${e["cost"]["usd"]:.2f}' if e.get("cost") else "")
-        + '</div></li>'
-        for e in entries
-    )
+    def item(e):
+        if e.get("file"):
+            title = f'<a href="posts/{html.escape(e["file"])}">{html.escape(e["title"])}</a>'
+            extra = f' · <a href="{html.escape(e["original"], quote=True)}">original</a>'
+            extra += f' · ${e["cost"]["usd"]:.2f}' if e.get("cost") else ""
+        else:
+            title = f'<a href="{html.escape(e["original"], quote=True)}">{html.escape(e["title"])}</a>'
+            extra = " · original, not adapted"
+        return f'<li>{title}<div class="byline">{html.escape(e["feed"])} · {html.escape(e["date"][:10])}{extra}</div></li>'
+
+    items = "\n".join(item(e) for e in entries)
     total = sum(e["cost"]["usd"] for e in entries if e.get("cost"))
     summary = f'<p class="byline">{len(entries)} posts · ${total:.2f} in Claude API costs</p>' if total else ""
     (SITE_DIR / "index.html").write_text(f"""<!DOCTYPE html>
@@ -514,7 +517,36 @@ ul.posts .byline a{{color:#757575;}}</style></head>
 # ---------------------------------------------------------------------------
 
 
+def wants_adapting(post: Post, feed_cfg: dict) -> bool:
+    pats = feed_cfg.get("adapt_titles")
+    return not pats or any(re.search(p, post.title) for p in pats)
+
+
+def original_link(post: Post, feed_cfg: dict) -> str:
+    """Link to the canonical original, even when the post was read from a mirror."""
+    tmpl = feed_cfg.get("original_link")
+    if not tmpl:
+        return post.link
+    slug = post.link.rstrip("/").rsplit("/", 1)[-1]
+    return tmpl.format(slug=slug)
+
+
+def list_only(post: Post, feed_cfg: dict, state: dict) -> None:
+    """Add a post we don't adapt to the index, linking straight to the original."""
+    date = (post.published_at or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d")
+    published = [e for e in state.get("published", []) if e["title"] != post.title]
+    published.append({"title": post.title, "feed": post.feed_name, "date": date, "file": None, "original": post.link})
+    state["published"] = published
+    update_site_index(state)
+    print(f"Listed without adapting: {post.title}", flush=True)
+
+
 def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_run: bool, send: bool) -> None:
+    post.link = original_link(post, feed_cfg)
+    if not wants_adapting(post, feed_cfg):
+        if not dry_run and cfg.get("publish_web", True):
+            list_only(post, feed_cfg, state)
+        return
     print(f"Adapting: {post.title} ({post.link})", flush=True)
     reader_prompt = re.sub(r"<!--.*?-->", "", (HERE / feed_cfg["prompt"]).read_text(), flags=re.S).strip()
     text, assets = tokenize_html(post.html)
@@ -595,7 +627,7 @@ def main() -> int:
             want = args.url.rstrip("/")
             todo = [p for p in posts if p.link.rstrip("/") == want or slugify(p.title) in want]
         elif args.latest:
-            todo = posts[:1]
+            todo = [p for p in posts if wants_adapting(p, feed_cfg)][:1]
         elif args.since_days:
             cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=args.since_days)
             done = {re.sub(r"[^a-z0-9]+", " ", e["title"].lower()).strip() for e in state.get("published", [])}

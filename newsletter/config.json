@@ -6,7 +6,12 @@
       "fallback_urls": [
         "https://thezvi.wordpress.com/feed/"
       ],
-      "prompt": "prompts/zvi.md"
+      "prompt": "prompts/zvi.md",
+      "adapt_titles": [
+        "^AI #\\d+",
+        "^Monthly Roundup"
+      ],
+      "original_link": "https://thezvi.substack.com/p/{slug}"
     }
   ],
   "model": "claude-opus-5-5",
