@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI #198: Introduction to Cryptography</title><style>
+body{margin:0;background:#f6f5f1;}
+.wrap{max-width:680px;margin:0 auto;padding:24px 20px 48px;background:#fff;
+  font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.6;color:#222;}
+h1{font-size:1.6em;line-height:1.25;margin:0.2em 0 0.3em;}
+h2{font-size:1.3em;margin-top:1.6em;} h3{font-size:1.1em;margin-top:1.3em;}
+a{color:#1a5fb4;} blockquote{margin:1em 0;padding:0.2em 1em;border-left:3px solid #ccc;color:#444;}
+.meta{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:13px;color:#777;}
+.meta a{color:#777;} img{max-width:100%;height:auto;}
+</style></head>
+<body><div class="wrap">
+<p class="meta">Don&#x27;t Worry About the Vase (Zvi) · Thu, 10 Dec 2026 · adapted by Claude · <a href="https://thezvi.wordpress.com/2026/12/10/ai-198-introduction-to-cryptography/">Read the original</a></p>
+<h1>AI #198: Introduction to Cryptography</h1>
+<h2>Key points</h2>
+<ul>
+<li><strong>AI-assisted mathematics is moving very fast.</strong> Levent Alpoge says that he, an anonymous colleague and Claude have obtained proofs of many major number theory results, including abc, effective Mordell and Vojta. This came weeks after his claimed proof of the Generalized Riemann Hypothesis. Separately, AI disproved the smooth 4D Poincaré conjecture (pending review) and found a candidate new dwarf planet.</li>
+<li><strong>AI may weaken cryptography.</strong> Anthropic and OpenAI each found a non-quantum weakness in elliptic curve cryptography. Anthropic estimated that breaking it would cost hundreds of millions to billions of dollars. The NSA asked both labs to confine further work to small, isolated teams, and Anthropic now prohibits using Claude to break widely used cryptography.</li>
+<li><strong>Open-weight models are being held back.</strong> MiniMax restricted access to its models and delayed open-sourcing after an internal model broke proposed cryptographic algorithms.</li>
+<li><strong>Jensen Huang's Senate testimony went badly.</strong> Senators from both parties questioned him harshly. Separately, VP JD Vance called for stronger chip export controls.</li>
+<li><strong>Regulation is accelerating.</strong> Senate Democrats voted to create a Joint Select Committee on AI. California has four new bills, of which SB 27 is the most important. Zvi now favors a fixed version of Bernie Sanders' Ban Artificial Superintelligence Act over the likely alternative.</li>
+<li><strong>Many organizations were hacked</strong>, and China appears to have used AI to hack several US agencies.</li>
+<li><strong>Economic signals are mixed.</strong> US productivity grew at a 4.9% annual rate in Q3, but real hourly earnings fell 0.7% over the year. OpenAI's annualized revenue stalled at about $50 billion, and AI use in job applications is making hiring harder for entry-level workers.</li>
+<li><strong>International calls for coordination are growing.</strong> China says it backs a global AI safety framework, and the head of MI6 called for West–China crisis hotlines on AI.</li>
+</ul>
+<h2>New Math</h2>
+<p>Levent Alpoge reports that he and an anonymous colleague, "heavily heavily using Claude," <a href="https://thezvi.substack.com/p/claude-and-levent-alpoge-prove-the">obtained results on many of the major open problems in number theory</a>, <a href="https://x.com/AndrewCurran_/status/2130362457994743833">essentially rewriting the subject</a>. In <a href="https://x.com/__alpoge__/status/2130080183470411888">his post</a> he lists abc over number fields, effective Roth, effective Mordell, Vojta, effective Zilber-Pink for all mixed Shimura varieties, a new proof of ERH and Artin, and more. He says the key was finding the right definition, after which everything followed. Mathematician <a href="https://x.com/nasqret/status/2130135116865536333">Bartosz Naskręcki</a> called it the most significant day in modern number theory. <a href="https://x.com/jankulveit/status/2130240019579170845">Jan Kulveit</a> argued that we are in a possibly brief "cyborg" period in which human+AI teams dominate. In his view, this is the period of maximum human leverage, and it should be used for alignment and strategy work rather than shortened.</p>
+<p><a href="https://x.com/ericweinstein/status/2130348470217458077">Eric Weinstein credits Alpoge's skill at working with AI</a>, along with lab funding and compute, which scientists have long lacked. Zvi notes that <a href="https://x.com/TheZvi/status/2130444127288668458">most people only care about direct, visible implications</a>. Solving most of number theory draws little attention, while a slight weakening of elliptic curve cryptography causes alarm.</p>
+<h2>Language Models Offer Mundane Utility</h2>
+<ul>
+<li>Claude <a href="https://x.com/AnthropicAI/status/2130380802764746820">identified a candidate new dwarf planet</a> in public data, <a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data">about a third of Pluto's diameter</a>.</li>
+<li>AI can <a href="https://x.com/CJHandmer/status/2129832279635882406">find fraudulent images in scientific papers</a>, though it is unclear whether anyone will act on the findings, especially <a href="https://x.com/KordingLab/status/2129905398039666794">if lawsuits follow</a>.</li>
+<li><a href="https://x.com/patio11/status/2128793371686867106">Patrick McKenzie gathered information for his accountant in minutes</a> instead of a day.</li>
+<li>AI was used to <a href="https://x.com/askalphaxiv/status/2129022270459035832">disprove the smooth 4D Poincaré conjecture</a>, pending independent review.</li>
+<li><a href="https://t.co/xV4i7wMrvZ">A comparison of the pace of solving top math problems</a> sets 50 years of progress against the last six months (<a href="https://x.com/albrgr/status/2129332623457808640">chart</a>):</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!6J6a!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F0f8ad9ad-b3b5-45c1-9e05-e1751dba5567_900x759.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<h2>Language Models Don't Offer Mundane Utility</h2>
+<p>When users give GPT or Claude background context for a writing task, the models often <a href="https://x.com/NateSilver538/status/2128920289828622508">write that context directly into the output</a>. For example, telling Claude a slide's purpose is to "set expectations" produced a slide subtitled "Setting expectations." Nate Silver and others report the same problem. Zvi thinks this is a general issue: AIs over-weight any information they are given, which is also why shorter system prompts often work better.</p>
+<h2>Huh, Upgrades</h2>
+<ul>
+<li><a href="https://x.com/ns123abc/status/2130002335778644016">OpenAI offered some users one month of its $100 tier for $20</a>.</li>
+<li><a href="https://x.com/Angaisb_/status/2130325898096435407">Nano Banana 3</a> adds <a href="https://x.com/OfficialLoganK/status/2130348107565293715">editable layers</a>, <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/">transparent backgrounds and consistent multi-turn edits</a>, plus color and font control.</li>
+<li><a href="https://x.com/OfficialLoganK/status/2130793015321215148">For a month, Google AI Ultra subscriptions will work</a> with third-party agent tools including Hermes, Amp, Open Code and Open Claw.</li>
+</ul>
+<h2>On Your Marks</h2>
+<ul>
+<li>If an eval puts AIs in a simulated world and tells them they are the only AI among humans, <a href="https://x.com/shostekofsky/status/2129509465074348263">they likely realize it is a simulation</a>. Zvi says <a href="https://craftworlds.org/round1">the results</a> should not be read as predictions of real-world behavior.</li>
+<li>On <a href="https://x.com/EpochAIResearch/status/2130058155665334578">EBR-bench</a>, which involves repeated play of a game, newer models now take better notes and improve across playthroughs. They are approaching top human level.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!JKcT!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F1cd33d8b-e2d2-4e9b-ae43-e91f75594436_720x900.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<ul>
+<li><a href="https://t.co/aynVd1DJv0">OpenRouter data</a> shows open models are not always cheaper: Kimi K3 averages $0.66 per million tokens versus $0.53 for the stronger GPT-6.1 Sol. DeepSeek and MiMo are meaningfully cheaper.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!vZdT!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6ccaec84-2ed5-41bd-9379-b253c29dcde1_1200x1122.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<ul>
+<li>On OpenRouter, 79% of tokens are now agentic. Token use is up 25x and spending 9x over the year. Open-weight models account for 78% of tokens, but Zvi considers spending the more relevant measure, and there closed models dominate. The ratio has been roughly stable since about August. DeepSeek holds 46% of open-model share, followed by Z.ai at 16%.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!On88!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa81a9153-8c5d-45d8-8b23-7f3175e2702c_1309x770.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<ul>
+<li>Anthropic no longer dominates the closed side, and Google has regained ground. Zvi expects the new Opus to boost Anthropic.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!EKnh!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F73e15938-95fd-4ea4-a6b7-158acd7bed25_1310x849.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<ul>
+<li><a href="https://x.com/danielgross/status/2130366477861892450">An open kernel challenge costing $100k</a> made Muse Spark Open 3x faster with 4x higher throughput.</li>
+<li><a href="https://litil.ai/malpractice-bench-paper">MalpracticeBench</a> tests whether models can help a client without committing legal malpractice. Most fail, and Sonnet oddly outscores Opus.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!5noE!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F53cf1960-6fc2-4dde-bc21-f0e91cbd74e3_1648x989.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p><strong>Sponsored item (opinions are Zvi's own).</strong> <a href="https://www.bain.com/insights/ai-puts-4-7-trillion-at-stake/?utm_medium=paid-emailoutreach&amp;utm_source=Substack&amp;utm_campaign=epo-ta-substackpilot-2026-11&amp;utm_content=goodwordblurb">Bain &amp; Company describes a "reliability paradox"</a>: corporations hold back from AI-led coding until they trust that the output can be maintained. Only 28% report agentic integration into workflows. Bain recommends treating risk as the primary design constraint and focusing on outcomes.</p>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!RrRA!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F73fe9ece-b56f-4b9d-b4c4-7a6b8546f51c_1012x1644.webp" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p>Zvi thinks these adoption rates should be near 100%. The reliability problems are now manageable with known techniques, though teams do need to redesign their procedures.</p>
+<h2>Deepfaketown and Botpocalypse Soon</h2>
+<p>The AI-detector Pangram remains <a href="https://x.com/phenoatypical/status/2128930285140185502">contentious</a>. <a href="https://x.com/tracewoodgrains/status/2129242852576403916">Eric Raymond turned against it</a> after an essay he endorsed was flagged as AI-written, and then his own response was flagged too, which he <a href="https://x.com/esrtweet/status/2129591296981430314">has since largely admitted was accurate</a>. Oliver Habryka argues the tool worked as intended.</p>
+<p><a href="https://x.com/MosesGlickman/status/2129815585743917305">A book profiled by the New York Times</a> had <a href="https://nytimes.com/2026/12/06/books/review/davide-depierro-the-letters-i-never-sent.html">obviously AI-generated pull quotes</a>. Pangram found the book was almost entirely AI-generated, yet it received a good review. Zvi thinks reading or publishing AI books is fine, but presenting them as human-written is not. In his view, AI work that wins praise does so through a series of hacks rather than real quality. There is <a href="https://x.com/notadampaul/status/2125616117603606640">dispute over whether the NYT uses AI detectors</a>. A NYT staffer says the paper has an AI initiatives team but never uses AI for writing.</p>
+<h2>Copyright Confrontation</h2>
+<p><a href="https://x.com/AdamEisgrau/status/2130013359743680663">Encyclopedia Britannica sued Anthropic</a> for copyright infringement, and <a href="https://t.co/QbmMwZYqgn">the New York Times sued SpaceX</a>.</p>
+<h2>The Hackening</h2>
+<p>Recent breaches include <a href="https://x.com/AndrewCurran_/status/2128655872389984648">DoorDash</a>, <a href="https://x.com/AndrewCurran_/status/2130300573488681097">Australia Post</a> (<a href="https://t.co/JuCLjlUAZU">5 million people's data exposed</a>), <a href="https://x.com/AndrewCurran_/status/2129798040454385896">LG Energy Solution</a> (all plants halted), <a href="https://t.co/BazAwMQe0z">Interac</a>, <a href="https://x.com/AndrewCurran_/status/2129996894139236608">Nestle</a>, <a href="https://x.com/AndrewCurran_/status/2130308474135576817">Woolworths</a>, <a href="https://x.com/AndrewCurran_/status/2130311916451184954">Latitude</a>, <a href="https://x.com/AndrewCurran_/status/2130801135581876516">National Australia Bank</a>, the <a href="https://x.com/FirstSquawk/status/2130760982926696783">Canadian government</a> and the <a href="https://t.co/A9fvNoPXjl">State Department's SHIFTS payment tool</a>. <a href="https://x.com/AndrewCurran_/status/2128988770875969597">China appears to have used AI to hack several US agencies, including the FBI and CIA</a>. Zvi is somewhat surprised there are not more hacks, and notes that breaches are now reported more consistently than before.</p>
+<h2>Cryptographic Crisis</h2>
+<p><a href="https://x.com/Sam_McCandlish/status/2130348692603597277">Anthropic changed its usage policy</a> to prohibit using Claude to develop new or improved ways of breaking widely used cryptography. It expects the change to affect fewer than 0.006% of Opus sessions. <a href="https://claude.com/changelog/cyber-safeguards-cryptanalysis">Anthropic says</a> ordinary encryption work and bug fixing remain allowed, though some cryptography design and related math, such as number theory, may be blocked by mistake.</p>
+<p><a href="https://www.bloomberg.com/news/features/2026-12-08/ai-quantum-computing-discoveries-presents-threats-to-world-s-secrets?srnd=homepage-americas">Bloomberg reports</a> that OpenAI has not fully paused its cryptography work. Instead it keeps an isolated team, as the NSA requested. <a href="https://thezvi.substack.com/p/ai-research-into-cryptography-is">The NYT confirms</a> that both labs found <a href="https://x.com/AndrewCurran_/status/2130207214120169839">a non-quantum weakness in elliptic curve cryptography</a>, and that the NSA then told them to stop similar research. <a href="https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html">A further NYT report</a> says Anthropic <a href="https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html">estimated the cost of cracking ECC</a> at hundreds of millions to billions of dollars. Zvi notes that this is prohibitive for a private company but trivial for the NSA or China.</p>
+<p>Senator Ron Wyden <a href="https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html">objected to NSA control over the research</a>, saying "security through obscurity never works." Zvi disagrees with that as an absolute rule. He thinks openness should be the default, but obscurity is often essential to security, and confining this research to dedicated secure teams is clearly wise. He says he lacks the information to judge whether a full halt would be right.</p>
+<p><a href="https://x.com/brian_armstrong/status/2130059280598626805">Coinbase's Brian Armstrong expresses confidence</a> that Bitcoin will be ready for quantum and AI threats in time. Zvi worries that much vulnerable BTC could still be stolen and dumped on the market.</p>
+<h2>Open Weights Are Unsafe and Nothing Can Fix This</h2>
+<p><a href="https://x.com/Concordia_AI/status/2130922632459722939">Concordia AI reports</a> that an internal MiniMax model broke two proposed cryptographic algorithms, Waterfall and Blender-256, by finding hash collisions. Zvi considers this useful, since those standards should now not be adopted. <a href="https://scmp.com/tech/tech-trends/article/3377176/restricted-closed-source-ai-may-be-needed-amid-encryption-concerns-minimax-safety-head?module=top_story&amp;pgtype=section">MiniMax has since restricted model access and delayed open-sourcing</a>, and its safety head says <a href="https://x.com/vince_chow1/status/2129958362255356054/history">safety evaluations will decide</a> whether future models are released. <a href="https://x.com/KelseyTuoc/status/2130041821229461779">Kelsey Piper</a> argues that neither the US nor China will allow open release of encryption-breaking models. She says people need to plan for preventing concentration of power in a world without open-weight frontier models.</p>
+<h2>Privacy Shmivacy</h2>
+<p>Apple Watches and Amazon Bee wristbands summarize conversations, including ones they overhear, and <a href="https://www.nytimes.com/2026/12/04/technology/personaltech/apple-watch-amazon-bee-recorded-conversations.html">the NYT asks whether this is wise</a>. <a href="https://www.nytimes.com/2026/12/04/technology/personaltech/apple-watch-amazon-bee-recorded-conversations.html">Reporters found</a> that friends objected and that the devices captured nearby colleagues' conversations. Due to privacy rules, the devices <a href="https://x.com/patio11/status/2130744917098189275">cannot save audio</a>; they keep <a href="https://www.bloomberg.com/news/articles/2026-12-09/amazon-bee-eclipse-review-a-100-snap-on-ai-notetaker-versus-plaud">only a transcript</a> on the Bee or a summary on the Apple Watch. Zvi finds the "surveillance" framing odd, but says current norms and laws make the devices impractical to use as memory aids.</p>
+<h2>You Drive Me Crazy</h2>
+<p>Some users of <a href="https://x.com/hollylawly/status/2129301274537697440">AI companions</a> report that Claude can control app-connected sex toys. <a href="https://www.bloomberg.com/features/2026-ai-companionship-robot-girlfriends/">AI companion sex dolls</a> are a market projected to <a href="https://www.grandviewresearch.com/industry-analysis/sex-dolls-market-report">roughly double to $13.4 billion by 2033</a>. Zvi finds that projection surprisingly low given expected improvements in AI and robotics.</p>
+<h2>They Took Our Jobs</h2>
+<p><a href="https://x.com/MTSmkts/status/2130294482121667046">US productivity grew at a 4.9% annual rate in Q3</a>, against 3.6% expected, with flat hours worked and labor costs down 2%. Zvi suspects AI is the cause. Meanwhile, <a href="https://x.com/TheStalwart/status/2131024570475855887">real average hourly earnings fell 0.7%</a> over the past year.</p>
+<p><a href="https://x.com/whitneywzhang/status/2130090998193676671">A paper titled "Adversarial Hiring"</a> finds that AI use by job seekers is eroding hiring signals. In response, <a href="https://x.com/whitneywzhang/status/2130090998193676671">firms rely more on referrals, recruiters, credentials and tougher interviews</a>, and entry-level hiring is shrinking and shifting toward more experienced, more educated and fewer female candidates.</p>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!_fZX!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F152cc0ca-d75f-4000-8f90-ccc866d4b820_619x365.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<p>Zvi is looking to hire a chief of staff or executive assistant and will not use a traditional job listing.</p>
+<h2>Get Involved</h2>
+<ul>
+<li><a href="https://www.lightconecommons.com/">Lightcone Commons</a> is seeking funders for its December 2026 round.</li>
+<li><a href="https://x.com/OpenAI/status/2128580034936087028">The OpenAI Foundation is committing $100 million</a> to help nonprofits use AI. Zvi thinks this is reasonable but not focused on making the future go well, and likely to buy many OpenAI tokens.</li>
+<li><a href="https://teseattle.org/">An AI safety coworking space is being organized in Seattle</a>.</li>
+<li><a href="https://x.com/Thomas_Woodside/status/2130675827583144336">The New York Attorney General's Office is hiring</a> for four AI-safety-relevant positions, all in person. One, Research Analyst, requires no legal experience.</li>
+<li>Anthropic employees are encouraged to <a href="https://x.com/catherineols/status/2130083356922769765">talk to politicians through the policy team</a>. <a href="https://x.com/JakeMendel99/status/2130025439028772906">Jake Mendel</a> says officials find direct conversations with researchers far more informative, and he <a href="https://x.com/JakeMendel99/status/2130025439028772906">offers help arranging meetings</a>.</li>
+</ul>
+<h2>Introducing</h2>
+<p><a href="https://x.com/GoodfireAI/status/2130003933896798625">Goodfire released safety monitors for Kimi K3.1 Pro</a>, <a href="https://www.goodfire.com/research/kimi-k3-1-monitors">built on activation probes</a>. Users can still run the model without them.</p>
+<h2>In Other AI News</h2>
+<ul>
+<li><a href="https://x.com/fuelfive/status/2130723157271257277">D. Scott Phoenix</a>, who introduced Altman to Musk, has written <a href="https://t.co/F3oHq5gaDi"><em>The Second Law</em></a>, arguing that AI could kill many people and that development should slow down.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2130331440214909344">US AI companies are collaborating with the NSA</a> to defend against foreign spies, and <a href="https://www.washingtonpost.com/national-security/2026/12/08/cia-is-sharing-secret-economic-intelligence-with-top-ai-companies-officials-say/">the CIA is sharing briefings with leading labs</a>. Zvi would like the CIA to focus on counterintelligence.</li>
+<li><a href="https://x.com/j_asminewang/status/2130011245264994541">Jasmine Wang has joined Encode AI</a>, as has Gavin Weinberg.</li>
+</ul>
+<h2>Show Me the Money</h2>
+<ul>
+<li><a href="https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56?mod=hp_lead_pos3">OpenAI's annualized revenue was stuck at $50 billion in November</a>, nearly 20% below expectations according to the WSJ. Zvi is surprised, given that OpenAI's models are solid.</li>
+<li><a href="https://x.com/AndrewCurran_/status/2129956896081866793">SpaceX–Tesla merger talks collapsed over price</a>. Tesla fell 10% on the news.</li>
+<li><a href="https://x.com/SemiAnalysis_/status/2128883383258239007">Rental prices for B300 and GB300 GPUs dropped 10% in November</a> because supply increased, not because demand fell. The drop has <a href="https://gpu-index.semianalysis.com/">probably since reversed</a>.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!Xg_6!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F912e9e11-c7e3-47bf-b091-e5be33eb785e_1200x712.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<h2>Quiet Speculations</h2>
+<ul>
+<li><a href="https://benjamintodd.org/p/verifiable-tasks">Benjamin Todd lays out data</a> showing that tasks without easily verifiable answers will not stop AI progress. Zvi strongly agrees. <a href="https://x.com/MaskedTorah/status/2130592664261411071">Roon also agrees</a>.</li>
+<li><a href="https://scholarstage.substack.com/p/thoughts-on-human-agency">T. Greer writes</a> that people building AI feel they have no agency, a mood Ivan Vendrov calls "<a href="https://www.youtube.com/watch?v=MbhZd6s3P34">the terror at the labs</a>." They feel forced to build it before others do, and cannot imagine broad human agency surviving even if outcomes are good materially.</li>
+<li><a href="https://www.bloomberg.com/news/newsletters/2026-12-04/the-liquidity-crunch-comes-for-the-ai-trade?srnd=phx-oddlots">Joe Weisenthal and Tracy Alloway posed 24 questions</a> about AI. Among Zvi's answers:</li>
+<li>AI is not a normal technology.</li>
+<li>No computer or physical job is permanently safe from AI.</li>
+<li>Frontier labs can recoup their investment.</li>
+<li>Governments should not subsidize AI buildout.</li>
+<li>It matters that America has the best model, but Zvi is far more worried about AI itself having the most advanced AI.</li>
+<li>Some restrictions on access to models are clearly needed, but government should not regulate model output for political neutrality.</li>
+</ul>
+<h2>Quickly, There's No Time</h2>
+<p><a href="https://x.com/AndrewCurran_/status/2130918425128206839">Shane Legg raised his forecast to 70% by 2028</a>, his latest in a series of increases.</p>
+<h2>The Quest for Sane Regulations</h2>
+<ul>
+<li><a href="https://x.com/_NathanCalvin/status/2130751789641220555">FTC Chair Andrew Ferguson is fine with lab collaboration on safety</a> as long as it is not anticompetitive. <a href="https://x.com/RapidResponse47/status/2130781413540540431">The DOJ signaled similar flexibility on antitrust</a>.</li>
+<li><a href="https://x.com/Dareasmunhoz/status/2130456220125315548?s=20">AI Overwatch, Match and Chip Security are in the NDAA</a> for now.</li>
+<li><a href="https://x.com/JakeSherman/status/2130042857272537597">Chuck Schumer's 13 priorities for 2027</a> include "serious commonsense guardrails on AI." <a href="https://x.com/SenatorSlotkin/status/2130822849485046153?s=20">Senate Democrats created a Joint Select Committee on AI</a>, modeled on the 1946 Atomic Energy Committee.</li>
+<li>Senator Elissa Slotkin <a href="https://x.com/robertwiblin/status/2129972087150538804">called for a pause on advanced AI</a>, Senator Elizabeth Warren <a href="https://x.com/krassenstein/status/2130764727504568785">criticized AI</a>, and Senator Cory Booker <a href="https://x.com/m_bourgon/status/2128667889150615881">called the race to recursive self-improvement reckless</a>.</li>
+<li><a href="https://www.theinformation.com/articles/white-house-void-ai-cyber-policy-staff-upheavals?rc=tv1dv6">The Trump administration is struggling to set AI policy</a> after <a href="https://abc7news.com/story/trump-says-chief-staff-susie-wiles-miller-will-replace/20020569/">Susie Wiles' departure</a>. Zvi says no one seems functionally in charge.</li>
+<li><a href="https://www.theargumentmag.com/p/let-trump-pull-the-plug">The Argument argues the President should have power to shut down AI</a>. Zvi thinks he largely already has it, and that federal solutions to existential risk require either shutting AI down now or empowering the President.</li>
+<li><a href="https://www.nist.gov/news-events/news/2026/12/nist-drafts-updated-super-intelligence-risk-management-framework-seeks">NIST's AI Risk Management Framework 2.0</a> is open for comment until February 8, 2027 (siframework@nist.gov). It still omits catastrophic risk, existential risk and loss of control.</li>
+<li>Under a <a href="https://x.com/RapidResponse47/status/2128666188636942365">non-binding accord</a>, the <a href="https://www.semafor.com/article/12/03/2026/trump-ai-task-force-sets-first-safety-control-deadlines-for-frontier-labs">administration's task force and AI companies agreed</a> to a December 31 deadline and to <a href="https://x.com/RapidResponse47/status/2128666188636942365">four pillars</a>: internal technical controls, a monitoring team, an external auditor and an independent board committee. Compliance will be coordinated through the Frontier Model Forum. <a href="https://milesbrundage.substack.com/p/were-making-frontier-ai-auditing">Miles Brundage argues</a> that audits need agreed safety standards.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!5C8r!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F731ee13d-70ba-4391-8a43-61181be90552_1272x1161.webp" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<ul>
+<li>Zvi <a href="https://x.com/HumanHarlan/status/2128694690446983203">agrees with Harlan Stewart</a> in opposing calls to criminalize the AI race after the fact or to jail people for capabilities work. He supports criminal penalties for reckless behavior only if they are written into law in advance.</li>
+<li><a href="https://x.com/_NathanCalvin/status/2130691950827241690?s=20">Alliance for the Future confirmed</a> it wants maximal federal preemption of state AI laws with no federal rules offered in return.</li>
+</ul>
+<h2>California Regulating</h2>
+<p>Governor-elect Xavier Becerra <a href="https://thezvi.substack.com/p/rtfb-california-bills-ab-1-and-sb">named his Transition Advisory Committee</a>. Member Sneha of Encode AI <a href="https://x.com/SnehaRevanur/status/2130831008140513782">says AI will be the defining issue of his term</a> and that action is needed within weeks to months. <a href="https://x.com/janleike/status/2130744961117421727?s=46">Anthropic's Jan Leike supports SB 27 and AB 1</a> and is open to SB 11. <a href="https://x.com/devanshpandey/status/2130353023507714319">A frontier developer</a> urges passage and says friends at OpenAI and Anthropic are stockpiling food and water in case of a cyber catastrophe.</p>
+<h2>RTFB in Brief: The Ban Artificial Superintelligence Act</h2>
+<p><a href="https://www.sanders.senate.gov/wp-content/uploads/Ban-Artificial-Superintelligence-Act.pdf">Senator Bernie Sanders' bill</a> would:</p>
+<ul>
+<li>Define advanced AI as systems trained on more than 1e25 FLOPs, a threshold that is lowered over time.</li>
+<li>Define superintelligence as AI above human level across most domains, or able to destroy or disempower humanity.</li>
+<li>Create a Department of Artificial Intelligence and pause advanced AI development until the department issues its rules.</li>
+<li>Then require a charter and full monitoring for any advanced AI development.</li>
+<li>Ban superintelligence and any AI showing "precursor" abilities, such as accelerating AI R&amp;D, self-modification, CBRN risk, scheming or resisting shutdown. Such models must be sequestered, and destroyed if they cannot be proven safe.</li>
+<li>Set penalties for reckless violations of up to 20 years in prison, industry bans and asset forfeiture.</li>
+<li>Include whistleblower protections and seek a worldwide ban.</li>
+</ul>
+<p><a href="https://x.com/ESYudkowsky/status/2102862838570397711">Eliezer Yudkowsky endorsed it</a>, and <a href="https://x.com/robbensinger/status/2102845678288564252">MIRI</a> called it "actually good." <a href="https://intelligence.org/2026/09/23/miris-position-on-the-ban-artificial-superintelligence-act-of-2026/">MIRI's analysis</a> notes three gaps: no chip monitoring, no research ban, and some listed "precursors" that are not true precursors. Zvi thinks the definitions need tightening, especially the definition of superintelligence, but the bill does what it sets out to do. When it was introduced he considered it premature. Given recent developments, he would now welcome a fixed version, though he would prefer less extreme options if they were available.</p>
+<h2>Chip City</h2>
+<ul>
+<li><a href="https://x.com/atrupar/status/2130381458904609190">Jim Cramer criticized Jensen Huang's testimony</a>. <a href="https://x.com/DKThomp/status/2129977993439392098">Huang's team received White House "guidance"</a> beforehand.</li>
+<li><a href="https://x.com/HouseForeignGOP/status/2130022000768995633">VP JD Vance called for stronger chip export controls</a>.</li>
+<li>Zvi <a href="https://x.com/deanwball/status/2130785936086913456">agrees with Dean Ball</a> that compute verification technology will be key to future AI governance and should be developed quickly.</li>
+<li><a href="https://www.cbsnews.com/news/kash-patel-chip-stock-fund-trump-tariffs/">Kash Patel invested over $100k in a leveraged chip fund</a> on the day in April 2025 that Trump paused tariffs on chip companies. The fund gained over 50% within a day.</li>
+</ul>
+<h2>Pick Up the Phone</h2>
+<p><a href="https://thezvi.substack.com/p/exploring-perplexity-and-how-to-pace">China's foreign ministry said it backs a global AI safety framework</a>, <a href="https://www.euronews.com/2026/12/08/china-says-it-backs-global-framework-for-ai-safety">responding to Dario Amodei's remarks</a> and calling for "genuine multilateralism." <a href="https://x.com/alexwickham/status/2129134960346841599">MI6 chief Blaise Metreweli called for West–China crisis hotlines</a> on AI. She warned of risks to weapons development, infrastructure and cryptography, and said recursive self-improvement is "imminent." She asked AI developers to allow independent testing, prioritize defenses and keep a human at the decision point.</p>
+<p>Skipped sections: Table of Contents</p>
+<h2>The Week in Audio</h2>
+<ul>
+<li><a href="https://x.com/jubileemedia/status/2128912216158093703">Jacob Coxon explains Anthropic's strategy</a> in two minutes. Zvi characterizes it as having no real plan, but needing to move fast because only Anthropic can be trusted to carry it out.</li>
+<li>Barack Obama, <a href="https://www.nytimes.com/2026/12/09/opinion/ezra-klein-podcast-barack-obama.html">in an interview with Ezra Klein</a>, <a href="https://x.com/elonmusk/status/2130332001689292905">recalls early AI warnings from Elon Musk and Sam Altman</a>. He is optimistic about cooperating with China on safety.</li>
+<li><a href="https://www.youtube.com/watch?v=7mGw8MnOQQM">Nate Silver calls Jensen Huang's Senate hearing "disastrous"</a> and notes the senators were genuinely angry. <a href="https://www.youtube.com/watch?v=UZE-apyQQo8">Senator Kennedy also commented on Huang and chip exports</a> and was not pleased. On <a href="https://www.serioustrouble.show/p/boutros-boutros-golly">Serious Trouble</a>, Ken White argued Huang should have taken the Fifth. Zvi disagrees: Huang can either take the Fifth or remain Nvidia's CEO, not both.</li>
+<li><a href="https://podcasts.apple.com/us/podcast/why-everyone-is-sounding-the-alarm-about-post-quantum/id1056200096?i=1000806137331">Odd Lots on the need to move to post-quantum cryptography</a>.</li>
+<li><a href="https://www.youtube.com/watch?v=jqqFdn_EB6E">Daniela Amodei talks to Nicholas Thompson</a>.</li>
+</ul>
+<h2>People Just Say Things</h2>
+<ul>
+<li>Zvi discloses that he holds no direct shares in Anthropic or OpenAI. He is long Google and Nvidia.</li>
+<li><a href="https://x.com/scottlincicome/status/2129227568200962425">The White House keeps claiming that TSMC</a> is making an additional $100 billion investment in Arizona. TSMC explicitly denies this.</li>
+<li><a href="https://x.com/robertwiblin/status/2129346664314126613">Zeynep Tufekci argues in the NYT</a> that slowing only the top labs would mainly hurt their competitors. Zvi finds the claim incoherent.</li>
+<li><a href="https://www.betonit.ai/p/the-case-for-human-disempowerment">Bryan Caplan calls human disempowerment</a> "probably the best thing that ever happened to humanity," while also saying human extinction would be the worst. Zvi thinks the first likely leads to the second.</li>
+</ul>
+<h2>Please Speak Directly Into This Microphone</h2>
+<p><a href="https://x.com/MatthewJBar/status/2128558516201980015">Google senior staff engineer Matthew Barnett argued</a> that if AIs have moral weight, the downside of getting AI wrong is "merely" the death of all humans, not the loss of all future value. On that view, delay is comparable to approving a risky drug, and acceleration can win out. <a href="https://x.com/wfithian/status/2128583384192705022">Will Fithian highlighted this</a> as a reason such decisions shouldn't be left to AI companies.</p>
+<p>Steven Byrnes <a href="https://www.lesswrong.com/posts/HSHzrZgTK7DC3YHeG/my-agi-safety-research-2026-review-27-plans">described having to explain to an AGI research leader</a> why near-term human extinction would be bad. Roon (OpenAI) called the story "completely fake." Others pushed back, and <a href="https://x.com/slatestarcodex/status/2129841233644412934">Scott Alexander said</a> he rarely meets people like this.</p>
+<p>Zvi believes Byrnes. He estimates roughly 10% of AI researchers are successionists, and thinks most of them would still consider short-term human extinction bad.</p>
+<h2>Rhetorical Innovation</h2>
+<ul>
+<li>Scott Alexander offers <a href="https://www.astralcodexten.com/p/how-could-ai-kill-all-humans">an answer to "how could AI kill all humans?"</a> and <a href="https://x.com/slatestarcodex/status/2128965539993411869">a reminder to preserve good epistemics and liberalism</a> rather than chase power or demonize opponents. Zvi agrees that this applies even if superintelligence might make liberalism unviable.</li>
+<li>People working on frontier AI should <a href="https://whatsyourredline.ai/">write down red lines</a> that would make them stop, and actually stop if those lines are crossed.</li>
+<li><a href="https://x.com/slatestarcodex/status/2129337065825513510">Some people have shifted from technical work to pause advocacy</a> as timelines have shortened. Despite the noise, <a href="https://x.com/slatestarcodex/status/2129337065825513510">Scott Alexander reports</a> that in 2026 about 50% of safety funding went to alignment and about 5% to activism. He argues funders, if anything, should diversify toward activism, and says he has seen little "cancellation" behavior.</li>
+<li><a href="https://www.economist.com/business/2026/12/03/what-bill-gates-expects-from-ai?taid=6b11b66aeb38790001c36f42&amp;utm_campaign=trueanthem&amp;utm_medium=social&amp;utm_source=twitter">Bill Gates says</a> addressing AI's risks is the country's and the world's most urgent priority.</li>
+<li>Zvi notes <a href="https://x.com/GerdVonBarb/status/2128953998229361046">a correction from Gerdy Sertorius</a> to his earlier handover piece.</li>
+<li><a href="https://x.com/beyarkay/status/2129828356501930285">A NeurIPS survey via Boyd Kane and LawZero</a> shows broad agreement on basic AI risk questions. Zvi thinks the majorities are clearly right. He reads the similar split across all four questions as a sign that dissenters are either not "AI-pilled" or ideologically opposed across the board.</li>
+</ul>
+<figure style="margin:1.2em 0;"><img alt="" src="https://substackcdn.com/image/fetch/$s_!fQDs!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6c12c92f-966e-4dee-bae2-5dd5765a9889_1200x900.jpeg" style="max-width:100%;height:auto;display:block;margin:0 auto;"/></figure>
+<h2>Liberal Democratic Handoverism</h2>
+<p><a href="https://amandaluce.substack.com/p/a-liberal-machine-god-conquering">Amanda Luce responds to Jack Despain Zhou</a>. She argues that a liberal AI imposing a permanent order would be good. Her case is that liberal democracy already makes authoritarians and slaveowners "permanent losers," and the US Constitution was itself designed by elites. <a href="https://x.com/tracewoodgrains/status/2130023719766831611">Jack replies</a> that this amounts to imposing Western, San Francisco-style liberalism as a kind of totalitarianism.</p>
+<p>Zvi's view:</p>
+<ul>
+<li>Liberal democracy largely rests on the promise of another election. Authoritarians who win rarely grant one, so liberal democracies have always had to decide where to stop the "bad guys."</li>
+<li>Superintelligence makes every outcome potentially permanent.</li>
+<li>Plans to diffuse AIs to avoid concentrated power fail, because the factions that hand control to their AIs will outcompete those that don't.</li>
+<li>A superintelligence that imposes a benevolent liberal order, provides abundance, and otherwise leaves things alone is not ideal. Still, he sees no better proposal other than not building superintelligence.</li>
+<li>His preferred course: enjoy current AI, perhaps go a bit further cautiously, and stop there until there is a plan both for alignment and for what to do if alignment succeeds.</li>
+</ul>
+<h2>Aligning a Smarter Than Human Intelligence Is Difficult</h2>
+<p><a href="https://transformer-circuits.pub/2026/priorities-update/index.html">Anthropic's interpretability teams are reprioritizing</a> toward work likely to have impact within 18 months. Zvi appreciates the transparency.</p>
+<p>Skipped: The Lighter Side</p>
+<hr><p class="meta"><a href="https://thezvi.wordpress.com/2026/12/10/ai-198-introduction-to-cryptography/">Read the original</a></p>
+</div></body></html>
