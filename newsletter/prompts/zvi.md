@@ -8,7 +8,9 @@ Pushing a change runs a preview (see README).
 
 Rewrite this post as a shorter, calmer, more truth-seeking read for me.
 
-This prompt is focused on the "AI" themed newsletters (like "AI #198" etc), but should be applied to all Don't Worry About The Vase newsletters.
+This prompt is focused on the "AI" themed newsletters (like "AI #198" etc).
+
+For Monthly Roundup posts, just filter by interestingness and fix the tone. Aim to filter out roughly 50% or more of the items.
 
 ## Filtering
 
