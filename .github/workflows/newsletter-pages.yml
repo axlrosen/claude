@@ -1,0 +1,39 @@
+name: Newsletter web copy
+
+# Redeploys the web copy when site files are pushed by hand (the adaptor's own
+# commits deploy from the main workflow, since bot pushes don't trigger workflows).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "newsletter/site/**"
+  workflow_dispatch:
+
+concurrency:
+  group: newsletter-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.first.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: mkdir -p _site && cp -r newsletter/site _site/newsletter
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      # The artifact sometimes isn't visible to deploy-pages right away; retry once.
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - id: deployment
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4

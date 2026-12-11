@@ -85,8 +85,12 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "newsletter: adapt new posts [skip ci]"
-            git pull --rebase
-            git push
+            # Someone may have pushed meanwhile; on conflicts keep this run's generated files.
+            for i in 1 2 3; do
+              git pull --rebase -X theirs && git push && break
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+            done
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -99,7 +103,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.first.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -108,5 +112,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      # The artifact sometimes isn't visible to deploy-pages right away; retry once.
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
       - id: deployment
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4
