@@ -328,11 +328,33 @@ def rewrite_chunk(client, cfg: dict, reader_prompt: str, post: Post, chunk: str,
     if msg.stop_reason == "max_tokens":
         out += "\n\n*(This part was cut off at the length limit.)*"
     u = msg.usage
-    print(f"  part {idx}/{total}: {u.input_tokens} in, {u.output_tokens} out", flush=True)
-    return out
+    print(f"  part {idx}/{total}: {u.input_tokens} in, {u.output_tokens} out ({msg.model})", flush=True)
+    return out, {"model": msg.model, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens}
 
 
-def rewrite_post(client, cfg: dict, reader_prompt: str, post: Post, text: str) -> str:
+# US$ per million tokens (Anthropic list prices). Thinking tokens count as output.
+# config.json "prices" can override or add models.
+PRICES = {
+    "claude-opus-5-5": {"input": 4.00, "output": 20.00},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+    "claude-opus-4-8": {"input": 5.00, "output": 25.00},
+}
+
+
+def cost_of(usages: list[dict], cfg: dict) -> dict:
+    prices = {**PRICES, **cfg.get("prices", {})}
+    total = {"input_tokens": 0, "output_tokens": 0, "usd": 0.0}
+    for u in usages:
+        p = prices.get(u["model"]) or prices.get(cfg["model"]) or {"input": 0, "output": 0}
+        total["input_tokens"] += u["input_tokens"]
+        total["output_tokens"] += u["output_tokens"]
+        total["usd"] += (u["input_tokens"] * p["input"] + u["output_tokens"] * p["output"]) / 1e6
+    total["usd"] = round(total["usd"], 4)
+    return total
+
+
+def rewrite_post(client, cfg: dict, reader_prompt: str, post: Post, text: str) -> tuple[str, dict]:
     chunks = chunk_sections(split_sections(text), cfg.get("chunk_chars", 60000))
     full_outline = outline(text)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -341,7 +363,11 @@ def rewrite_post(client, cfg: dict, reader_prompt: str, post: Post, text: str) -
             for i, c in enumerate(chunks)
         ]
         results = [f.result() for f in futures]
-    return "\n\n".join(results)
+    cost = cost_of([u for _, u in results], cfg)
+    print(f"  cost: ${cost['usd']:.2f} ({cost['input_tokens']:,} input + {cost['output_tokens']:,} output tokens)", flush=True)
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::notice::{post.title}: ${cost['usd']:.2f} ({cost['input_tokens']:,} in, {cost['output_tokens']:,} out)", flush=True)
+    return "\n\n".join(t for t, _ in results), cost
 
 
 # ---------------------------------------------------------------------------
@@ -464,16 +490,20 @@ def update_site_index(state: dict) -> None:
     items = "\n".join(
         f'<li><a href="posts/{html.escape(e["file"])}">{html.escape(e["title"])}</a>'
         f'<div class="byline">{html.escape(e["feed"])} · {html.escape(e["date"][:10])} · '
-        f'<a href="{html.escape(e["original"], quote=True)}">original</a></div></li>'
+        f'<a href="{html.escape(e["original"], quote=True)}">original</a>'
+        + (f' · ${e["cost"]["usd"]:.2f}' if e.get("cost") else "")
+        + '</div></li>'
         for e in entries
     )
+    total = sum(e["cost"]["usd"] for e in entries if e.get("cost"))
+    summary = f'<p class="byline">{len(entries)} posts · ${total:.2f} in Claude API costs</p>' if total else ""
     (SITE_DIR / "index.html").write_text(f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Adapted newsletters</title>{FONT_LINK}<style>{PAGE_CSS}
 ul.posts{{list-style:none;padding:0;}} ul.posts li{{margin:0 0 22px;}}
 ul.posts > li > a{{font-family:{SANS};font-weight:700;font-size:21px;text-decoration:none;}}
 ul.posts .byline a{{color:#757575;}}</style></head>
-<body><div class="masthead">Adapted newsletters</div><div class="wrap"><ul class="posts">
+<body><div class="masthead">Adapted newsletters</div><div class="wrap">{summary}<ul class="posts">
 {items}
 </ul></div></body></html>
 """)
@@ -489,7 +519,7 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
     reader_prompt = re.sub(r"<!--.*?-->", "", (HERE / feed_cfg["prompt"]).read_text(), flags=re.S).strip()
     text, assets = tokenize_html(post.html)
     print(f"  source: {len(text):,} chars, {len(assets.links)} links, {len(assets.images)} images", flush=True)
-    adapted_md = rewrite_post(client, cfg, reader_prompt, post, text)
+    adapted_md, cost = rewrite_post(client, cfg, reader_prompt, post, text)
     body = detokenize(adapted_md, assets)
 
     date = (post.published_at or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d")
@@ -502,7 +532,7 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
         fname = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d-%H%M-") + slugify(post.title) + ".html"
         out = PREVIEW_DIR / fname
         out.write_text(render_page(post, body, None, for_email=False))
-        (PREVIEW_DIR / (fname[:-5] + ".md")).write_text(adapted_md)
+        (PREVIEW_DIR / (fname[:-5] + ".md")).write_text(adapted_md + f"\n\n<!-- cost: {json.dumps(cost)} -->\n")
         files = sorted((f.name for f in PREVIEW_DIR.glob("*.html") if f.name != "index.html"), reverse=True)
         items = "\n".join(f'<li><a href="{html.escape(f)}">{html.escape(f[:-5])}</a></li>' for f in files)
         (PREVIEW_DIR / "index.html").write_text(
@@ -519,7 +549,7 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
         (SITE_DIR / "posts").mkdir(parents=True, exist_ok=True)
         (SITE_DIR / "posts" / fname).write_text(render_page(post, body, None, for_email=False))
         published = [e for e in state.get("published", []) if e["file"] != fname]
-        published.append({"title": post.title, "feed": post.feed_name, "date": date, "file": fname, "original": post.link})
+        published.append({"title": post.title, "feed": post.feed_name, "date": date, "file": fname, "original": post.link, "cost": cost})
         state["published"] = published
         update_site_index(state)
 

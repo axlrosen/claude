@@ -55,7 +55,8 @@ class FakeStream:
         return SimpleNamespace(
             stop_reason="end_turn",
             content=[SimpleNamespace(type="text", text="## Key points\n\n- one\n\n" + body)],
-            usage=SimpleNamespace(input_tokens=1, output_tokens=1),
+            usage=SimpleNamespace(input_tokens=1000, output_tokens=500),
+            model="claude-opus-5-5",
         )
 
 
@@ -69,3 +70,8 @@ def test_process_dry_run(tmp_path, monkeypatch):
     assert len(html_files) == 1
     page = html_files[0].read_text()
     assert 'href="https://example.com/b"' in page and "cdn.example/img.png" in page
+
+
+def test_cost():
+    c = adaptor.cost_of([{"model": "claude-opus-5-5", "input_tokens": 50_000, "output_tokens": 10_000}], {"model": "claude-opus-5-5"})
+    assert c["usd"] == 0.4
