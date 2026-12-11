@@ -26,6 +26,7 @@ import os
 import re
 import smtplib
 import sys
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from email.message import EmailMessage
@@ -396,7 +397,8 @@ def _match_anchor(slug: str, anchors: set[str]) -> str | None:
     return close[0] if len(close) == 1 else None
 
 
-def detokenize(markdown_text: str, assets: Assets) -> str:
+def md_to_html(markdown_text: str, assets: Assets) -> str:
+    """Markdown with link/image tokens -> HTML with the real URLs."""
     body = md.markdown(markdown_text, extensions=["extra", "sane_lists"])
 
     def img_sub(m):
@@ -405,9 +407,21 @@ def detokenize(markdown_text: str, assets: Assets) -> str:
 
     body = re.sub(r"<p>\s*\[\[(IMG\d+)\]\]\s*</p>", img_sub, body)
     body = re.sub(r"\[\[(IMG\d+)\]\]", img_sub, body)
-
     soup = BeautifulSoup(body, "lxml")
-    # Give every heading an anchor so table-of-contents links can point inside the page.
+    for a in soup.find_all("a", href=True):
+        if re.fullmatch(r"L\d+", a["href"]):
+            url = assets.links.get(a["href"])
+            if url:
+                a["href"] = url
+            else:
+                a.unwrap()  # model invented a token: keep the text, drop the link
+    root = soup.body
+    return "".join(str(c) for c in root.contents) if root else ""
+
+
+def link_sections(body_html: str) -> str:
+    """Give headings anchors and point table-of-contents links at them."""
+    soup = BeautifulSoup(body_html, "lxml")
     anchors = set()
     for h in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"]):
         hid = slugify(h.get_text(" ", strip=True))
@@ -415,17 +429,183 @@ def detokenize(markdown_text: str, assets: Assets) -> str:
         h.insert(0, soup.new_tag("a", attrs={"name": hid}))  # some email clients only honor name=
         anchors.add(hid)
     for a in soup.find_all("a", href=True):
-        url = assets.links.get(a["href"], a["href"])
-        if re.fullmatch(r"L\d+", url):
-            a.unwrap()  # model invented a token: keep the text, drop the link
-            continue
+        url = a["href"]
         # Section links (Substack: /i/<post id>/<section>, or a #fragment) go to our own heading
-        # when that section survived the rewrite; otherwise they keep pointing at the original.
+        # when that section survived; otherwise they keep pointing at the original.
         m = re.search(r"/i/\d+/([a-z0-9-]+)/?$", url) or re.match(r"#([a-z0-9-]+)$", url)
         target = _match_anchor(m.group(1), anchors) if m else None
-        a["href"] = f"#{target}" if target else url
+        if target:
+            a["href"] = f"#{target}"
     root = soup.body
-    return "".join(str(c) for c in root.contents) if root else str(soup)
+    return "".join(str(c) for c in root.contents) if root else ""
+
+
+def detokenize(markdown_text: str, assets: Assets) -> str:
+    return link_sections(md_to_html(markdown_text, assets))
+
+
+# ---------------------------------------------------------------------------
+# Item mode: split into topics, keep/skip each, rewrite kept ones, link originals
+# ---------------------------------------------------------------------------
+
+ITEMS_SYSTEM_PROMPT = """\
+You adapt newsletter posts for one reader, following that reader's instructions.
+
+The post is given as numbered blocks, [B1], [B2], ... in order. Some blocks are
+section headings (they start with #). In the text, every URL has been replaced by a
+token: links look like [text](L12) and images are placeholders like [[IMG3]].
+
+Divide the post into items. An item is one topic or story: for example one piece of
+news together with the quotes and commentary about it, or one argument and its
+discussion. An item is usually several blocks; a section may hold one item or many.
+Don't split one story into several items, and don't merge unrelated stories. Items
+never include heading blocks and never cross a section heading. Cover every
+non-heading block exactly once, in order.
+
+For each item give:
+- title: a short plain label for the topic (a few words).
+- first, last: the numbers of its first and last block.
+- keep: whether the reader wants it, following their instructions.
+- reason: at most 12 words on why it is kept or skipped.
+- text: for kept items, the item as the reader should read it, following their
+  instructions on tone and length, as Markdown without headings. Keep link tokens
+  exactly as given (L12) for links you keep and never invent one; keep an image by
+  putting its placeholder on its own line. For skipped items, an empty string.
+"""
+
+ITEMS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "first": {"type": "integer"},
+                    "last": {"type": "integer"},
+                    "keep": {"type": "boolean"},
+                    "reason": {"type": "string"},
+                    "text": {"type": "string"},
+                },
+                "required": ["title", "first", "last", "keep", "reason", "text"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["items"],
+    "additionalProperties": False,
+}
+
+
+def split_blocks(text: str) -> list[str]:
+    return [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip()]
+
+
+def is_heading(block: str) -> bool:
+    return bool(HEADING_RE.match(block))
+
+
+def plain_text(block: str) -> str:
+    t = re.sub(r"\[\[IMG\d+\]\]", " ", block)
+    t = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", t)
+    t = re.sub(r"[*_>#`]+", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def text_fragment_link(url: str, block: str) -> str:
+    """Link that opens the original and scrolls to (and highlights) this block's opening words."""
+    words = plain_text(block).split()[:8]
+    if not words:
+        return url
+    frag = urllib.parse.quote(" ".join(words), safe="").replace("-", "%2D")
+    return f"{url.split('#')[0]}#:~:text={frag}"
+
+
+def adapt_items(client, cfg: dict, reader_prompt: str, post: Post, text: str, assets: Assets):
+    blocks = split_blocks(text)
+    numbered = "\n\n".join(f"[B{i + 1}] {b}" for i, b in enumerate(blocks))
+    user = (
+        "<reader_instructions>\n" + reader_prompt + "\n</reader_instructions>\n\n"
+        f"<post_title>{post.title}</post_title>\n\n<post>\n{numbered}\n</post>"
+    )
+    with client.beta.messages.stream(
+        model=cfg["model"],
+        max_tokens=128000,
+        system=ITEMS_SYSTEM_PROMPT,
+        thinking={"type": "adaptive"},
+        output_config={"effort": cfg.get("effort", "medium"), "format": {"type": "json_schema", "schema": ITEMS_SCHEMA}},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        messages=[{"role": "user", "content": user}],
+    ) as stream:
+        msg = stream.get_final_message()
+    if msg.stop_reason == "refusal":
+        raise RuntimeError(f"Model declined '{post.title}'")
+    if msg.stop_reason == "max_tokens":
+        raise RuntimeError(f"Output for '{post.title}' hit the length limit")
+    raw = next(b.text for b in msg.content if b.type == "text")
+    items = json.loads(raw)["items"]
+    usage = {"model": msg.model, "input_tokens": msg.usage.input_tokens, "output_tokens": msg.usage.output_tokens}
+    cost = cost_of([usage], cfg)
+    kept = sum(1 for it in items if it["keep"])
+    print(f"  {len(blocks)} blocks -> {len(items)} items, {kept} kept; cost ${cost['usd']:.2f} "
+          f"({usage['input_tokens']:,} in, {usage['output_tokens']:,} out)", flush=True)
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::notice::{post.title}: {kept}/{len(items)} items kept, ${cost['usd']:.2f}", flush=True)
+    return render_items(post, blocks, items, assets) + (cost,)
+
+
+def render_items(post: Post, blocks: list[str], items: list[dict], assets: Assets):
+    """Returns (web_html, email_html, plain_markdown)."""
+    n = len(blocks)
+
+    def section_of(i: int) -> int | None:  # index of the heading block above block i (0-based)
+        for j in range(i, -1, -1):
+            if is_heading(blocks[j]):
+                return j
+        return None
+
+    def original_blocks(it) -> list[str]:
+        a, b = max(1, it["first"]), min(n, it["last"])
+        return [blocks[i] for i in range(a - 1, b) if not is_heading(blocks[i])]
+
+    web, email, plain = [], [], []
+    current = "start"
+    for it in sorted(items, key=lambda x: x["first"]):
+        if not it["keep"] or not it["text"].strip():
+            continue
+        orig = original_blocks(it)
+        sec = section_of(max(0, min(n, it["first"]) - 1))
+        if sec != current:
+            current = sec
+            if sec is not None:
+                h = md_to_html(blocks[sec], assets)
+                web.append(h); email.append(h); plain.append(blocks[sec])
+        body = md_to_html(it["text"], assets)
+        orig_html = md_to_html("\n\n".join(orig), assets)
+        web.append(
+            f'<div class="item">{body}<details class="orig"><summary>original</summary>'
+            f'<div class="orig-body">{orig_html}</div></details></div>'
+        )
+        link = text_fragment_link(post.link, orig[0]) if orig else post.link
+        email.append(f'<div class="item">{body}<p class="orig-link"><a href="{html.escape(link, quote=True)}">original ↗</a></p></div>')
+        plain.append(it["text"])
+
+    skipped = [it for it in sorted(items, key=lambda x: x["first"]) if not it["keep"]]
+    if skipped:
+        rows_web = []
+        for it in skipped:
+            orig = original_blocks(it)
+            title, reason = html.escape(it["title"]), html.escape(it["reason"])
+            rows_web.append(
+                f'<li><details class="orig"><summary>{title} <span class="why">· {reason}</span></summary>'
+                f'<div class="orig-body">{md_to_html(chr(10).join(orig).replace(chr(10), chr(10) * 2), assets)}</div></details></li>'
+            )
+        web.append(f'<details class="skipped"><summary>Skipped {len(skipped)} item{"s" if len(skipped) != 1 else ""}</summary><ul>{"".join(rows_web)}</ul></details>')
+        # The skipped list is web-only (behind the toggle); email just points there.
+
+    return link_sections("\n".join(web)), link_sections("\n".join(email)), "\n\n".join(plain)
 
 
 # ---------------------------------------------------------------------------
@@ -460,6 +640,19 @@ figure{{margin:28px 0;}} figcaption{{font-family:{SANS};font-size:14px;color:#75
 .meta{{font-family:{SANS};font-size:14px;color:#757575;margin:0 0 28px;padding-bottom:16px;border-bottom:1px solid #e6e6e6;}}
 .meta a{{color:#757575;}}
 .footer{{font-family:{SANS};font-size:14px;color:#757575;}} .footer a{{color:#757575;}}
+.item{{margin:0 0 8px;}}
+details.orig{{margin:-12px 0 20px;}}
+details.orig > summary, .orig-link{{font-family:{SANS};font-size:12px;color:#a0a0a0;cursor:pointer;list-style:none;text-align:right;}}
+details.orig > summary::-webkit-details-marker{{display:none;}}
+details.orig > summary:hover{{color:#757575;}}
+.orig-link{{margin:-14px 0 20px;}} .orig-link a{{color:#a0a0a0;text-decoration:none;}}
+.orig-body{{margin-top:8px;padding:12px 16px;background:#f7f7f5;border-radius:6px;font-size:16px;color:#555;}}
+.orig-body p:last-child{{margin-bottom:0;}}
+details.skipped, div.skipped{{margin-top:40px;padding-top:16px;border-top:1px solid #e6e6e6;font-family:{SANS};font-size:14px;color:#757575;}}
+details.skipped > summary{{cursor:pointer;}}
+.skipped ul{{list-style:none;padding:0;}} .skipped li{{margin:6px 0;}} .skipped a{{color:#757575;}}
+.skipped details.orig{{margin:0;}} .skipped details.orig > summary{{text-align:left;font-size:14px;color:#363737;}}
+.why{{color:#a0a0a0;}}
 """
 FONT_LINK = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">'
 
@@ -572,8 +765,11 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
     reader_prompt = re.sub(r"<!--.*?-->", "", (HERE / feed_cfg["prompt"]).read_text(), flags=re.S).strip()
     text, assets = tokenize_html(post.html)
     print(f"  source: {len(text):,} chars, {len(assets.links)} links, {len(assets.images)} images", flush=True)
-    adapted_md, cost = rewrite_post(client, cfg, reader_prompt, post, text)
-    body = detokenize(adapted_md, assets)
+    if feed_cfg.get("mode", "rewrite") == "items":
+        body, email_body, adapted_md, cost = adapt_items(client, cfg, reader_prompt, post, text, assets)
+    else:
+        adapted_md, cost = rewrite_post(client, cfg, reader_prompt, post, text)
+        body = email_body = detokenize(adapted_md, assets)
 
     date = (post.published_at or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d")
     fname = f"{date}-{slugify(post.title)}.html"
@@ -596,7 +792,7 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
         return
 
     if send:
-        send_email(cfg, post, render_page(post, body, web_url, for_email=True), adapted_md)
+        send_email(cfg, post, render_page(post, email_body, web_url, for_email=True), adapted_md)
 
     if cfg.get("publish_web", True):
         (SITE_DIR / "posts").mkdir(parents=True, exist_ok=True)

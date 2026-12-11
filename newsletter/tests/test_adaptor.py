@@ -89,3 +89,21 @@ def test_toc_links_point_inside():
 def test_renamed_heading_still_matches():
     assert adaptor._match_anchor("open-weights-are-unsafe-and-nothing-can-fix-this", {"open-weights-and-cryptography", "new-math"}) == "open-weights-and-cryptography"
     assert adaptor._match_anchor("chip-city", {"new-math"}) is None
+
+
+def test_render_items():
+    text, assets = adaptor.tokenize_html(SAMPLE)
+    blocks = adaptor.split_blocks(text)
+    # blocks: 1 TOC heading, 2 intro, 3 image, 4 tweet quote, 5 heading, 6 more stuff
+    items = [
+        {"title": "Intro", "first": 2, "last": 3, "keep": True, "reason": "news", "text": "Intro, [linked](L1).\n\n[[IMG1]]"},
+        {"title": "Hot take", "first": 4, "last": 4, "keep": False, "reason": "dunking", "text": ""},
+        {"title": "Stuff", "first": 6, "last": 6, "keep": True, "reason": "useful", "text": "More [stuff](L3)."},
+    ]
+    post = adaptor.Post("F", "g", "T", "https://thezvi.substack.com/p/t", "", "")
+    web, email, plain = adaptor.render_items(post, blocks, items, assets)
+    assert web.count("<details class=\"orig\">") == 3  # 2 kept + 1 skipped
+    assert 'id="section-two"' in web and "Skipped 1 item" in web
+    assert "#:~:text=" in email and "original" in email
+    assert 'href="https://example.com/a"' in web and "cdn.example/img.png" in web
+    assert "Hot take" not in email  # skipped list is web-only

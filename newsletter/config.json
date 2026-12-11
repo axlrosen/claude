@@ -11,7 +11,8 @@
         "^AI #\\d+",
         "^Monthly Roundup"
       ],
-      "original_link": "https://thezvi.substack.com/p/{slug}"
+      "original_link": "https://thezvi.substack.com/p/{slug}",
+      "mode": "items"
     }
   ],
   "model": "claude-opus-5-5",
