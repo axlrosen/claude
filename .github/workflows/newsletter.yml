@@ -17,7 +17,8 @@ on:
         description: "Preview only: don't email, publish or save state"
         type: boolean
         default: false
-  # Editing the prompt or code makes a preview of the newest post (no email).
+  # Editing the prompt or code makes a preview of the newest post (no email),
+  # published at .../newsletter/previews/.
   push:
     paths:
       - "newsletter/prompts/**"
@@ -49,8 +50,6 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
-          EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EVENT: ${{ github.event_name }}
           MODE: ${{ inputs.mode }}
           POST_URL: ${{ inputs.post_url }}
@@ -66,16 +65,9 @@ jobs:
           fi
           python newsletter/adaptor.py "${args[@]}"
 
-      - name: Upload preview
-        if: always() && hashFiles('newsletter/preview/**') != ''
-        uses: actions/upload-artifact@v5
-        with:
-          name: preview
-          path: newsletter/preview/
-
       - name: Save state and web copies
         id: commit
-        if: always() && github.event_name != 'push'
+        if: always()
         run: |
           git config user.name "newsletter-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -83,7 +75,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "newsletter: adapt new posts"
+            git commit -m "newsletter: adapt new posts [skip ci]"
             git pull --rebase
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -91,7 +83,7 @@ jobs:
 
   deploy:
     needs: adapt
-    if: always() && needs.adapt.outputs.changed == 'true' && vars.PUBLISH_PAGES != 'false'
+    if: always() && needs.adapt.outputs.changed == 'true' && github.ref == 'refs/heads/main' && vars.PUBLISH_PAGES != 'false'
     runs-on: ubuntu-latest
     permissions:
       pages: write

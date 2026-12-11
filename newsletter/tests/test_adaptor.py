@@ -65,7 +65,7 @@ def test_process_dry_run(tmp_path, monkeypatch):
     post = adaptor.Post("Feed", "g1", "My Post", "https://example.com/p", "Thu, 11 Dec 2026", SAMPLE)
     cfg = {"model": "m", "chunk_chars": 200}
     adaptor.process(post, {"prompt": "prompts/zvi.md"}, cfg, {}, client, dry_run=True, send=False)
-    html_files = list(tmp_path.glob("*.html"))
+    html_files = [f for f in tmp_path.glob("*.html") if f.name != "index.html"]
     assert len(html_files) == 1
     page = html_files[0].read_text()
     assert 'href="https://example.com/b"' in page and "cdn.example/img.png" in page

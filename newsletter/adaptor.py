@@ -40,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 CONFIG_PATH = HERE / "config.json"
 STATE_PATH = HERE / "state.json"
 SITE_DIR = HERE / "site"
-PREVIEW_DIR = HERE / "preview"
+PREVIEW_DIR = SITE_DIR / "previews"  # dry runs land here, so they show up on the web copy too
 
 USER_AGENT = "newsletter-adaptor/1.0 (+https://github.com/axlrosen/claude)"
 
@@ -466,10 +466,16 @@ def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_r
     web_url = f"{base}/posts/{fname}" if base and cfg.get("publish_web", True) else None
 
     if dry_run:
-        PREVIEW_DIR.mkdir(exist_ok=True)
+        PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
         out = PREVIEW_DIR / fname
         out.write_text(render_page(post, body, None, for_email=False))
         (PREVIEW_DIR / (fname[:-5] + ".md")).write_text(adapted_md)
+        files = sorted((f.name for f in PREVIEW_DIR.glob("*.html") if f.name != "index.html"), reverse=True)
+        items = "\n".join(f'<li><a href="{html.escape(f)}">{html.escape(f[:-5])}</a></li>' for f in files)
+        (PREVIEW_DIR / "index.html").write_text(
+            f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>Previews</title><style>{PAGE_CSS}</style></head>'
+            f'<body><div class="wrap"><h1>Previews</h1><ul>{items}</ul></div></body></html>\n'
+        )
         print(f"  dry run: wrote {out}", flush=True)
         return
 
@@ -496,7 +502,7 @@ def report_error(text: str) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dry-run", action="store_true", help="write a preview to newsletter/preview/, send nothing, save no state")
+    ap.add_argument("--dry-run", action="store_true", help="write a preview to newsletter/site/previews/, send nothing, save no state")
     ap.add_argument("--url", help="process this post (must be in a configured feed), even if already seen")
     ap.add_argument("--latest", action="store_true", help="process the newest post of each feed, even if already seen")
     ap.add_argument("--no-email", action="store_true", help="don't send email")

@@ -20,8 +20,8 @@ It starts with Zvi Mowshowitz's Substack (thezvi.substack.com).
 ## Changing what you get
 
 Edit `prompts/zvi.md` in plain English. Pushing a change to it runs a preview on
-the newest post (no email): open the workflow run and download the `preview`
-artifact to see the result.
+the newest post (no email), published under
+`https://axlrosen.github.io/claude/newsletter/previews/` a few minutes later.
 
 To have a post redone with the new prompt and emailed, run the workflow by hand
 (Actions tab, "Newsletter adaptor", "Run workflow") with mode `latest`, or mode
