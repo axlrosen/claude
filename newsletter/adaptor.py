@@ -1,0 +1,519 @@
+#!/usr/bin/env python3
+"""Newsletter adaptor.
+
+Polls newsletter RSS feeds, rewrites each new post with Claude according to a
+prompt file you control, then emails the result and writes a web copy.
+
+Links and images survive the rewrite because the model never sees real URLs:
+each link becomes a short token (L1, L2, ...) and each image becomes a
+placeholder ([[IMG1]], ...). After the rewrite the tokens are swapped back.
+
+Usage:
+    python adaptor.py                 # process new posts from every feed
+    python adaptor.py --dry-run       # rewrite, but don't email or save state
+    python adaptor.py --url URL       # (re)process one specific post
+    python adaptor.py --latest        # (re)process the newest post of each feed
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import datetime as dt
+import html
+import json
+import os
+import re
+import smtplib
+import sys
+import urllib.request
+from dataclasses import dataclass, field
+from email.message import EmailMessage
+from pathlib import Path
+
+import feedparser
+import markdown as md
+from bs4 import BeautifulSoup, Tag
+from markdownify import markdownify
+
+HERE = Path(__file__).resolve().parent
+CONFIG_PATH = HERE / "config.json"
+STATE_PATH = HERE / "state.json"
+SITE_DIR = HERE / "site"
+PREVIEW_DIR = HERE / "preview"
+
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 newsletter-adaptor"
+)
+
+# ---------------------------------------------------------------------------
+# Config and state
+# ---------------------------------------------------------------------------
+
+
+def load_json(path: Path, default):
+    if path.exists():
+        return json.loads(path.read_text())
+    return default
+
+
+def save_json(path: Path, data) -> None:
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+
+
+# ---------------------------------------------------------------------------
+# Feed fetching
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Post:
+    feed_name: str
+    guid: str
+    title: str
+    link: str
+    published: str
+    html: str
+
+
+def fetch_feed(url: str) -> list[Post]:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        raw = resp.read()
+    parsed = feedparser.parse(raw)
+    feed_name = parsed.feed.get("title", url)
+    posts = []
+    for e in parsed.entries:
+        body = ""
+        if e.get("content"):
+            body = e.content[0].value
+        elif e.get("summary"):
+            body = e.summary
+        posts.append(
+            Post(
+                feed_name=feed_name,
+                guid=e.get("id") or e.get("link"),
+                title=e.get("title", "(untitled)"),
+                link=e.get("link", ""),
+                published=e.get("published", ""),
+                html=body,
+            )
+        )
+    return posts
+
+
+# ---------------------------------------------------------------------------
+# HTML -> tokenized Markdown
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Assets:
+    links: dict[str, str] = field(default_factory=dict)  # "L1" -> url
+    images: dict[str, dict] = field(default_factory=dict)  # "IMG1" -> {src, alt, caption, href}
+
+    def add_link(self, url: str) -> str:
+        key = f"L{len(self.links) + 1}"
+        self.links[key] = url
+        return key
+
+    def add_image(self, src: str, alt: str = "", caption: str = "", href: str = "") -> str:
+        key = f"IMG{len(self.images) + 1}"
+        self.images[key] = {"src": src, "alt": alt, "caption": caption, "href": href}
+        return key
+
+
+JUNK_SELECTORS = [
+    ".subscription-widget-wrap",
+    ".subscription-widget-wrap-editor",
+    ".subscribe-widget",
+    "p.button-wrapper",
+    ".button-wrapper",
+    ".share-dialog",
+    "script",
+    "style",
+    "form",
+]
+
+
+def _best_img_src(img: Tag) -> str:
+    src = img.get("src") or ""
+    if not src and img.get("srcset"):
+        src = img["srcset"].split(",")[-1].strip().split(" ")[0]
+    return src
+
+
+def tokenize_html(body_html: str) -> tuple[str, Assets]:
+    """Turn post HTML into Markdown with link/image placeholders."""
+    soup = BeautifulSoup(body_html, "lxml")
+    assets = Assets()
+
+    for sel in JUNK_SELECTORS:
+        for node in soup.select(sel):
+            node.decompose()
+
+    # Substack embeds (tweets etc.) carry their content in a data-attrs JSON blob.
+    for node in soup.select("[data-attrs]"):
+        if not node.parent:
+            continue
+        try:
+            attrs = json.loads(node["data-attrs"])
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(attrs, dict):
+            continue
+        text = attrs.get("full_text") or attrs.get("text")
+        url = attrs.get("url")
+        if not (text and url):
+            continue
+        who = attrs.get("name") or attrs.get("username") or "Embedded post"
+        quote = soup.new_tag("blockquote")
+        p = soup.new_tag("p")
+        a = soup.new_tag("a", href=url)
+        a.string = who
+        p.append(a)
+        p.append(": " + text)
+        quote.append(p)
+        node.replace_with(quote)
+
+    # Figures (Substack wraps every image in one) -> single placeholder paragraph.
+    for fig in soup.find_all("figure"):
+        img = fig.find("img")
+        if not img:
+            continue
+        cap_node = fig.find("figcaption")
+        caption = cap_node.get_text(" ", strip=True) if cap_node else ""
+        link = fig.find("a", href=True)
+        key = assets.add_image(_best_img_src(img), img.get("alt", ""), caption, link["href"] if link else "")
+        p = soup.new_tag("p")
+        p.string = f"[[{key}]]"
+        container = fig
+        if fig.parent and "captioned-image-container" in (fig.parent.get("class") or []):
+            container = fig.parent
+        container.replace_with(p)
+
+    for img in soup.find_all("img"):
+        src = _best_img_src(img)
+        if not src:
+            img.decompose()
+            continue
+        key = assets.add_image(src, img.get("alt", ""))
+        img.replace_with(f"[[{key}]]")
+
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if href.startswith("#") or href.startswith("mailto:") or not href:
+            continue
+        a["href"] = assets.add_link(href)
+        for attr in ("title", "rel", "target", "class"):
+            a.attrs.pop(attr, None)
+
+    root = soup.body or soup
+    text = markdownify(str(root), heading_style="ATX", bullets="-", strip=["span", "div"])
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return text, assets
+
+
+# ---------------------------------------------------------------------------
+# Chunking
+# ---------------------------------------------------------------------------
+
+HEADING_RE = re.compile(r"^#{1,6} ", re.M)
+
+
+def split_sections(text: str) -> list[str]:
+    starts = [m.start() for m in HEADING_RE.finditer(text)]
+    if not starts or starts[0] != 0:
+        starts = [0] + starts
+    starts.append(len(text))
+    return [text[a:b].strip() for a, b in zip(starts, starts[1:]) if text[a:b].strip()]
+
+
+def chunk_sections(sections: list[str], max_chars: int) -> list[str]:
+    chunks: list[str] = []
+    cur = ""
+    for s in sections:
+        if cur and len(cur) + len(s) > max_chars:
+            chunks.append(cur)
+            cur = ""
+        cur = f"{cur}\n\n{s}" if cur else s
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def outline(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if HEADING_RE.match(line))
+
+
+# ---------------------------------------------------------------------------
+# Rewriting with Claude
+# ---------------------------------------------------------------------------
+
+SYSTEM_PROMPT = """\
+You adapt newsletter posts for one reader, following that reader's instructions.
+
+The post is given as Markdown in which every URL has been replaced by a token:
+- Links look like [text](L12). Keep the exact token (L12) for any link you keep.
+  You may reword the link text. Never invent a token that isn't in the input.
+- Images appear on their own line as [[IMG3]]. To keep an image, put its
+  placeholder on its own line exactly as given. Leave it out to drop the image.
+
+Output only the adapted post as Markdown: no preamble, no remarks about what
+you changed, no code fences around the whole thing. Use ## and ### headings.
+Do not make up facts, quotes or links that are not in the source.
+"""
+
+
+def build_user_message(reader_prompt: str, post: Post, chunk: str, idx: int, total: int, full_outline: str) -> str:
+    parts = [
+        "<reader_instructions>\n" + reader_prompt.strip() + "\n</reader_instructions>",
+        f"<post_title>{post.title}</post_title>",
+    ]
+    if total > 1:
+        parts.append(
+            f"This post is long, so it is being adapted in {total} parts. This is part {idx} of {total}. "
+            "Adapt only the text in this part. "
+            + ("Write any opening summary the instructions ask for at the start of this part. " if idx == 1 else
+               "Do not write an introduction or an overall summary; continue as if mid-document. ")
+            + "Here is the outline of the whole post for context:\n<outline>\n" + full_outline + "\n</outline>"
+        )
+    parts.append("<post>\n" + chunk + "\n</post>")
+    return "\n\n".join(parts)
+
+
+def rewrite_chunk(client, cfg: dict, reader_prompt: str, post: Post, chunk: str, idx: int, total: int, full_outline: str) -> str:
+    with client.beta.messages.stream(
+        model=cfg["model"],
+        max_tokens=64000,
+        system=SYSTEM_PROMPT,
+        thinking={"type": "adaptive"},
+        output_config={"effort": cfg.get("effort", "medium")},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        messages=[{"role": "user", "content": build_user_message(reader_prompt, post, chunk, idx, total, full_outline)}],
+    ) as stream:
+        msg = stream.get_final_message()
+    if msg.stop_reason == "refusal":
+        raise RuntimeError(f"Model declined part {idx} of '{post.title}'")
+    out = "".join(b.text for b in msg.content if b.type == "text").strip()
+    if msg.stop_reason == "max_tokens":
+        out += "\n\n*(This part was cut off at the length limit.)*"
+    u = msg.usage
+    print(f"  part {idx}/{total}: {u.input_tokens} in, {u.output_tokens} out", flush=True)
+    return out
+
+
+def rewrite_post(client, cfg: dict, reader_prompt: str, post: Post, text: str) -> str:
+    chunks = chunk_sections(split_sections(text), cfg.get("chunk_chars", 60000))
+    full_outline = outline(text)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [
+            pool.submit(rewrite_chunk, client, cfg, reader_prompt, post, c, i + 1, len(chunks), full_outline)
+            for i, c in enumerate(chunks)
+        ]
+        results = [f.result() for f in futures]
+    return "\n\n".join(results)
+
+
+# ---------------------------------------------------------------------------
+# Tokenized Markdown -> HTML
+# ---------------------------------------------------------------------------
+
+
+def image_html(img: dict) -> str:
+    src = html.escape(img["src"], quote=True)
+    alt = html.escape(img.get("alt") or "", quote=True)
+    tag = f'<img src="{src}" alt="{alt}" style="max-width:100%;height:auto;display:block;margin:0 auto;">'
+    if img.get("href"):
+        tag = f'<a href="{html.escape(img["href"], quote=True)}">{tag}</a>'
+    cap = img.get("caption")
+    cap_html = f'<figcaption style="font-size:0.85em;color:#666;text-align:center;margin-top:6px;">{html.escape(cap)}</figcaption>' if cap else ""
+    return f'<figure style="margin:1.2em 0;">{tag}{cap_html}</figure>'
+
+
+def detokenize(markdown_text: str, assets: Assets) -> str:
+    body = md.markdown(markdown_text, extensions=["extra", "sane_lists"])
+
+    def img_sub(m):
+        img = assets.images.get(m.group(1))
+        return image_html(img) if img else ""
+
+    body = re.sub(r"<p>\s*\[\[(IMG\d+)\]\]\s*</p>", img_sub, body)
+    body = re.sub(r"\[\[(IMG\d+)\]\]", img_sub, body)
+
+    soup = BeautifulSoup(body, "lxml")
+    for a in soup.find_all("a", href=True):
+        url = assets.links.get(a["href"])
+        if url:
+            a["href"] = url
+        elif re.fullmatch(r"L\d+", a["href"]):
+            a.unwrap()  # model invented a token: keep the text, drop the link
+    root = soup.body
+    return "".join(str(c) for c in root.contents) if root else str(soup)
+
+
+# ---------------------------------------------------------------------------
+# Output: page template, email, site
+# ---------------------------------------------------------------------------
+
+PAGE_CSS = """
+body{margin:0;background:#f6f5f1;}
+.wrap{max-width:680px;margin:0 auto;padding:24px 20px 48px;background:#fff;
+  font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.6;color:#222;}
+h1{font-size:1.6em;line-height:1.25;margin:0.2em 0 0.3em;}
+h2{font-size:1.3em;margin-top:1.6em;} h3{font-size:1.1em;margin-top:1.3em;}
+a{color:#1a5fb4;} blockquote{margin:1em 0;padding:0.2em 1em;border-left:3px solid #ccc;color:#444;}
+.meta{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:13px;color:#777;}
+.meta a{color:#777;} img{max-width:100%;height:auto;}
+"""
+
+
+def render_page(post: Post, body_html: str, web_url: str | None, for_email: bool) -> str:
+    links = [f'<a href="{html.escape(post.link, quote=True)}">Read the original</a>']
+    if for_email and web_url:
+        links.append(f'<a href="{html.escape(web_url, quote=True)}">View in browser</a>')
+    meta = f'{html.escape(post.feed_name)} · {html.escape(post.published[:16])} · adapted by Claude · ' + " · ".join(links)
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(post.title)}</title><style>{PAGE_CSS}</style></head>
+<body><div class="wrap">
+<p class="meta">{meta}</p>
+<h1>{html.escape(post.title)}</h1>
+{body_html}
+<hr><p class="meta">{" · ".join(links)}</p>
+</div></body></html>
+"""
+
+
+def slugify(title: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return s[:80] or "post"
+
+
+def send_email(cfg: dict, post: Post, page_html: str, markdown_text: str) -> None:
+    sender = os.environ["GMAIL_ADDRESS"]
+    password = os.environ["GMAIL_APP_PASSWORD"]
+    to = os.environ.get("EMAIL_TO") or sender
+    msg = EmailMessage()
+    msg["Subject"] = f"{cfg.get('subject_prefix', '')}{post.title}"
+    msg["From"] = f"Newsletter adaptor <{sender}>"
+    msg["To"] = to
+    msg.set_content(f"{post.title}\n\nOriginal: {post.link}\n\n{markdown_text}")
+    msg.add_alternative(page_html, subtype="html")
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
+        s.login(sender, password)
+        s.send_message(msg)
+    print(f"  emailed {to}", flush=True)
+
+
+def update_site_index(state: dict) -> None:
+    entries = sorted(state.get("published", []), key=lambda e: e["date"], reverse=True)
+    items = "\n".join(
+        f'<li><a href="posts/{html.escape(e["file"])}">{html.escape(e["title"])}</a> '
+        f'<span class="meta">{html.escape(e["feed"])} · {html.escape(e["date"][:10])}</span></li>'
+        for e in entries
+    )
+    (SITE_DIR / "index.html").write_text(f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adapted newsletters</title><style>{PAGE_CSS} li{{margin:0.5em 0;}}</style></head>
+<body><div class="wrap"><h1>Adapted newsletters</h1><ul>
+{items}
+</ul></div></body></html>
+""")
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+
+def process(post: Post, feed_cfg: dict, cfg: dict, state: dict, client, *, dry_run: bool, send: bool) -> None:
+    print(f"Adapting: {post.title} ({post.link})", flush=True)
+    reader_prompt = re.sub(r"<!--.*?-->", "", (HERE / feed_cfg["prompt"]).read_text(), flags=re.S).strip()
+    text, assets = tokenize_html(post.html)
+    print(f"  source: {len(text):,} chars, {len(assets.links)} links, {len(assets.images)} images", flush=True)
+    adapted_md = rewrite_post(client, cfg, reader_prompt, post, text)
+    body = detokenize(adapted_md, assets)
+
+    date = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    fname = f"{date}-{slugify(post.title)}.html"
+    base = (cfg.get("pages_base_url") or "").rstrip("/")
+    web_url = f"{base}/posts/{fname}" if base and cfg.get("publish_web", True) else None
+
+    if dry_run:
+        PREVIEW_DIR.mkdir(exist_ok=True)
+        out = PREVIEW_DIR / fname
+        out.write_text(render_page(post, body, None, for_email=False))
+        (PREVIEW_DIR / (fname[:-5] + ".md")).write_text(adapted_md)
+        print(f"  dry run: wrote {out}", flush=True)
+        return
+
+    if send:
+        send_email(cfg, post, render_page(post, body, web_url, for_email=True), adapted_md)
+
+    if cfg.get("publish_web", True):
+        (SITE_DIR / "posts").mkdir(parents=True, exist_ok=True)
+        (SITE_DIR / "posts" / fname).write_text(render_page(post, body, None, for_email=False))
+        state.setdefault("published", []).append(
+            {"title": post.title, "feed": post.feed_name, "date": date, "file": fname, "original": post.link}
+        )
+        update_site_index(state)
+
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dry-run", action="store_true", help="write a preview to newsletter/preview/, send nothing, save no state")
+    ap.add_argument("--url", help="process this post (must be in a configured feed), even if already seen")
+    ap.add_argument("--latest", action="store_true", help="process the newest post of each feed, even if already seen")
+    ap.add_argument("--no-email", action="store_true", help="don't send email")
+    args = ap.parse_args()
+
+    import anthropic
+
+    cfg = load_json(CONFIG_PATH, {})
+    state = load_json(STATE_PATH, {})
+    state.setdefault("seen", {})
+    client = anthropic.Anthropic()
+    send = cfg.get("send_email", True) and not args.no_email
+    failures = 0
+
+    for feed_cfg in cfg["feeds"]:
+        url = feed_cfg["url"]
+        posts = fetch_feed(url)
+        seen = state["seen"].setdefault(url, [])
+        if args.url:
+            todo = [p for p in posts if p.link.rstrip("/") == args.url.rstrip("/")]
+        elif args.latest:
+            todo = posts[:1]
+        elif not seen:
+            # First run for this feed: only adapt the newest post(s), mark the rest as seen.
+            backlog = cfg.get("first_run_backlog", 1)
+            todo = posts[:backlog]
+            if not args.dry_run:
+                seen.extend(p.guid for p in posts[backlog:])
+        else:
+            todo = [p for p in posts if p.guid not in seen]
+        todo = list(reversed(todo[: cfg.get("max_posts_per_run", 3)]))  # oldest first
+        print(f"{url}: {len(posts)} posts in feed, {len(todo)} to adapt", flush=True)
+
+        for post in todo:
+            try:
+                process(post, feed_cfg, cfg, state, client, dry_run=args.dry_run, send=send)
+            except Exception as e:  # keep going with other posts; retry this one next run
+                failures += 1
+                print(f"  FAILED: {e!r}", file=sys.stderr, flush=True)
+                continue
+            if not args.dry_run and post.guid not in seen:
+                seen.append(post.guid)
+                save_json(STATE_PATH, state)
+        if not args.dry_run:
+            save_json(STATE_PATH, state)
+
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

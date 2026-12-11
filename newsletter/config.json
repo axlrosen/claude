@@ -1,0 +1,17 @@
+{
+  "feeds": [
+    {
+      "url": "https://thezvi.substack.com/feed",
+      "prompt": "prompts/zvi.md"
+    }
+  ],
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "chunk_chars": 60000,
+  "max_posts_per_run": 3,
+  "first_run_backlog": 1,
+  "send_email": true,
+  "subject_prefix": "[Adapted] ",
+  "publish_web": true,
+  "pages_base_url": "https://axlrosen.github.io/claude/newsletter"
+}
