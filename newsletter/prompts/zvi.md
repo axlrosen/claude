@@ -1,6 +1,6 @@
 <!--
 This is the prompt Claude follows when it adapts each new post.
-Edit it freely in plain English. Changes apply from the next run.
+Edit it freely in plain English. Changes apply from the next run. Pushing a change runs a preview (see README).
 -->
 
 Rewrite this post for me as a shorter, easier read.
