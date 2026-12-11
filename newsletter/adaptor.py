@@ -354,8 +354,8 @@ def image_html(img: dict) -> str:
     if img.get("href"):
         tag = f'<a href="{html.escape(img["href"], quote=True)}">{tag}</a>'
     cap = img.get("caption")
-    cap_html = f'<figcaption style="font-size:0.85em;color:#666;text-align:center;margin-top:6px;">{html.escape(cap)}</figcaption>' if cap else ""
-    return f'<figure style="margin:1.2em 0;">{tag}{cap_html}</figure>'
+    cap_html = f'<figcaption style="font-size:14px;color:#757575;text-align:center;margin-top:8px;">{html.escape(cap)}</figcaption>' if cap else ""
+    return f'<figure style="margin:28px 0;">{tag}{cap_html}</figure>'
 
 
 def detokenize(markdown_text: str, assets: Assets) -> str:
@@ -383,31 +383,55 @@ def detokenize(markdown_text: str, assets: Assets) -> str:
 # Output: page template, email, site
 # ---------------------------------------------------------------------------
 
-PAGE_CSS = """
-body{margin:0;background:#f6f5f1;}
-.wrap{max-width:680px;margin:0 auto;padding:24px 20px 48px;background:#fff;
-  font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.6;color:#222;}
-h1{font-size:1.6em;line-height:1.25;margin:0.2em 0 0.3em;}
-h2{font-size:1.3em;margin-top:1.6em;} h3{font-size:1.1em;margin-top:1.3em;}
-a{color:#1a5fb4;} blockquote{margin:1em 0;padding:0.2em 1em;border-left:3px solid #ccc;color:#444;}
-.meta{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:13px;color:#777;}
-.meta a{color:#777;} img{max-width:100%;height:auto;}
+SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+SERIF = "Spectral,Georgia,'Times New Roman',serif"
+ACCENT = "#9a6600"
+
+# Modeled on Substack's reading layout: serif body, bold sans headings,
+# 728px column, gold quote bar. Email clients that ignore web fonts fall back to Georgia.
+PAGE_CSS = f"""
+body{{margin:0;background:#fff;color:#363737;}}
+.masthead{{border-bottom:1px solid #e6e6e6;padding:14px 20px;text-align:center;
+  font-family:{SANS};font-weight:700;font-size:20px;}}
+.masthead a{{color:#363737;text-decoration:none;}}
+.wrap{{max-width:728px;margin:0 auto;padding:28px 20px 56px;
+  font-family:{SERIF};font-size:19px;line-height:1.6;color:#363737;}}
+.wrap p{{margin:0 0 20px;}}
+h1{{font-family:{SANS};font-size:32px;line-height:1.15;font-weight:700;margin:0 0 14px;}}
+h2,h3,h4{{font-family:{SANS};font-weight:700;line-height:1.16;margin:1.6em 0 0.6em;}}
+h2{{font-size:21px;}} h3{{font-size:19px;}} h4{{font-size:17px;}}
+a{{color:#363737;text-decoration:underline;}}
+blockquote{{margin:20px 0;padding:0 0 0 20px;border-left:4px solid {ACCENT};}}
+ul,ol{{padding-left:32px;margin:0 0 20px;}} li{{margin:8px 0 0;}} li p{{margin:0 0 8px;}}
+hr{{border:none;border-top:1px solid #e6e6e6;margin:32px 0;}}
+img{{max-width:100%;height:auto;}}
+figure{{margin:28px 0;}} figcaption{{font-family:{SANS};font-size:14px;color:#757575;text-align:center;margin-top:8px;}}
+.byline{{font-family:{SANS};font-size:13px;color:#757575;text-transform:uppercase;letter-spacing:0.04em;margin:0 0 6px;}}
+.byline strong{{color:#363737;font-weight:600;}}
+.meta{{font-family:{SANS};font-size:14px;color:#757575;margin:0 0 28px;padding-bottom:16px;border-bottom:1px solid #e6e6e6;}}
+.meta a{{color:#757575;}}
+.footer{{font-family:{SANS};font-size:14px;color:#757575;}} .footer a{{color:#757575;}}
 """
+FONT_LINK = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">'
 
 
 def render_page(post: Post, body_html: str, web_url: str | None, for_email: bool) -> str:
     links = [f'<a href="{html.escape(post.link, quote=True)}">Read the original</a>']
     if for_email and web_url:
         links.append(f'<a href="{html.escape(web_url, quote=True)}">View in browser</a>')
-    meta = f'{html.escape(post.feed_name)} · {html.escape(post.published[:16])} · adapted by Claude · ' + " · ".join(links)
+    feed_home = re.sub(r"(https?://[^/]+).*", r"\1", post.link)
+    date = post.published[:16].rstrip(" ,")
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(post.title)}</title><style>{PAGE_CSS}</style></head>
-<body><div class="wrap">
-<p class="meta">{meta}</p>
+<title>{html.escape(post.title)}</title>{FONT_LINK}<style>{PAGE_CSS}</style></head>
+<body>
+<div class="masthead"><a href="{html.escape(feed_home, quote=True)}">{html.escape(post.feed_name)}</a></div>
+<div class="wrap">
 <h1>{html.escape(post.title)}</h1>
+<p class="byline">{html.escape(date)} · adapted by Claude</p>
+<p class="meta">{" · ".join(links)}</p>
 {body_html}
-<hr><p class="meta">{" · ".join(links)}</p>
+<hr><p class="footer">{" · ".join(links)}</p>
 </div></body></html>
 """
 

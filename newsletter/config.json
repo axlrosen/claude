@@ -1,7 +1,7 @@
 {
   "feeds": [
     {
-      "name": "Don't Worry About the Vase (Zvi)",
+      "name": "Don't Worry About the Vase",
       "url": "https://thezvi.substack.com/feed",
       "fallback_urls": [
         "https://thezvi.wordpress.com/feed/"
