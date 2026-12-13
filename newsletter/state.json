@@ -67,6 +67,13 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/alignment-fake-it-until-you-make",
       "title": "Alignment: Fake It Until You Make It"
+    },
+    {
+      "date": "2026-12-13",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/risk-rises-for-anthropics-model-7",
+      "title": "Risk Rises For Anthropic\u2019s Model 7"
     }
   ],
   "seen": {
@@ -92,7 +99,8 @@
       "exploring perplexity and how to pace the frontier",
       "ai 198 introduction to cryptography",
       "pivots warnings and revealed preferences",
-      "alignment fake it until you make it"
+      "alignment fake it until you make it",
+      "risk rises for anthropic s model 7"
     ]
   }
 }
