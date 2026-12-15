@@ -81,6 +81,13 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/astra-63-the-system-card",
       "title": "Astra 6.3: The System Card"
+    },
+    {
+      "date": "2026-12-15",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/almost-everybody-likes-astra-6-3",
+      "title": "Almost Everybody Likes Astra 6.3"
     }
   ],
   "seen": {
@@ -108,7 +115,8 @@
       "pivots warnings and revealed preferences",
       "alignment fake it until you make it",
       "risk rises for anthropic s model 7",
-      "astra 6 3 the system card"
+      "astra 6 3 the system card",
+      "almost everybody likes astra 6 3"
     ]
   }
 }
