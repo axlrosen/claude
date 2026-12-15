@@ -74,6 +74,13 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/risk-rises-for-anthropics-model-7",
       "title": "Risk Rises For Anthropic\u2019s Model 7"
+    },
+    {
+      "date": "2026-12-14",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/astra-63-the-system-card",
+      "title": "Astra 6.3: The System Card"
     }
   ],
   "seen": {
@@ -100,7 +107,8 @@
       "ai 198 introduction to cryptography",
       "pivots warnings and revealed preferences",
       "alignment fake it until you make it",
-      "risk rises for anthropic s model 7"
+      "risk rises for anthropic s model 7",
+      "astra 6 3 the system card"
     ]
   }
 }
