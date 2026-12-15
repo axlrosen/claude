@@ -2,7 +2,9 @@ name: Newsletter adaptor
 
 on:
   schedule:
-    - cron: "23 * * * *" # hourly; GitHub may delay scheduled runs a bit
+    # GitHub runs schedules on a best-effort basis and drops many of them (hourly gave
+    # only 1-2 runs a day), so ask often; a run with no new post takes ~20s and costs nothing.
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -28,6 +30,7 @@ on:
       - "newsletter/prompts/**"
       - "newsletter/adaptor.py"
       - "newsletter/config.json"
+      - ".github/workflows/newsletter.yml"
 
 concurrency:
   group: newsletter
@@ -64,6 +67,8 @@ jobs:
           args=()
           if [ "$EVENT" = "push" ] && [[ "$COMMIT_MSG" =~ \[backfill\ ([0-9]+)\] ]]; then
             args+=(--since-days "${BASH_REMATCH[1]}")
+          elif [ "$EVENT" = "push" ] && [[ "$COMMIT_MSG" == *"[run]"* ]]; then
+            :  # same as a scheduled run: adapt and email new posts
           elif [ "$EVENT" = "push" ]; then
             args+=(--latest --dry-run)
           else
