@@ -88,6 +88,13 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/almost-everybody-likes-astra-6-3",
       "title": "Almost Everybody Likes Astra 6.3"
+    },
+    {
+      "date": "2026-12-16",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/dario-amodei-downplays-misalignment-and-existential-ai-risks",
+      "title": "Dario Amodei Downplays Misalignment and Existential AI Risks"
     }
   ],
   "seen": {
@@ -116,7 +123,8 @@
       "alignment fake it until you make it",
       "risk rises for anthropic s model 7",
       "astra 6 3 the system card",
-      "almost everybody likes astra 6 3"
+      "almost everybody likes astra 6 3",
+      "dario amodei downplays misalignment and existential ai risks"
     ]
   }
 }
