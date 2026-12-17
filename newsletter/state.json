@@ -95,6 +95,18 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/dario-amodei-downplays-misalignment-and-existential-ai-risks",
       "title": "Dario Amodei Downplays Misalignment and Existential AI Risks"
+    },
+    {
+      "cost": {
+        "input_tokens": 35789,
+        "output_tokens": 16098,
+        "usd": 0.4651
+      },
+      "date": "2026-12-17",
+      "feed": "Don't Worry About the Vase",
+      "file": "2026-12-17-ai-199-lighting-a-fire.html",
+      "original": "https://thezvi.substack.com/p/ai-199-lighting-a-fire",
+      "title": "AI #199: Lighting a Fire"
     }
   ],
   "seen": {
@@ -124,7 +136,8 @@
       "risk rises for anthropic s model 7",
       "astra 6 3 the system card",
       "almost everybody likes astra 6 3",
-      "dario amodei downplays misalignment and existential ai risks"
+      "dario amodei downplays misalignment and existential ai risks",
+      "ai 199 lighting a fire"
     ]
   }
 }
