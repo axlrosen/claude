@@ -142,6 +142,13 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/claude-opus-5-6-and-sonnet-5-6-the-system-card",
       "title": "Claude Opus 5.6 and Sonnet 5.6: The System Card"
+    },
+    {
+      "date": "2026-12-23",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/how-not-to-torture-minds",
+      "title": "How Not To Torture Minds"
     }
   ],
   "seen": {
@@ -177,7 +184,8 @@
       "trying to avoid rsi and misalignment",
       "lack of observed active damage from ai misalignment is not evidence of lower future risk from misalignment",
       "write wedding",
-      "claude opus 5 6 and sonnet 5 6 the system card"
+      "claude opus 5 6 and sonnet 5 6 the system card",
+      "how not to torture minds"
     ]
   }
 }
