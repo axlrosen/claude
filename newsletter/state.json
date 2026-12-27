@@ -175,6 +175,13 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/metr-at-anthropic-the-misalignment-report",
       "title": "METR at Anthropic: The Misalignment Report"
+    },
+    {
+      "date": "2026-12-27",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/ode-to-a-wedding",
+      "title": "Ode to a Wedding"
     }
   ],
   "seen": {
@@ -214,7 +221,8 @@
       "how not to torture minds",
       "ai 200 inside the ooda loop",
       "metr at anthropic the control report",
-      "metr at anthropic the misalignment report"
+      "metr at anthropic the misalignment report",
+      "ode to a wedding"
     ]
   }
 }
