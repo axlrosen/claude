@@ -182,6 +182,13 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/ode-to-a-wedding",
       "title": "Ode to a Wedding"
+    },
+    {
+      "date": "2026-12-28",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/claude-opus-5-6-is-capable-but-troubled",
+      "title": "Claude Opus 5.6 Is Capable But Troubled"
     }
   ],
   "seen": {
@@ -222,7 +229,8 @@
       "ai 200 inside the ooda loop",
       "metr at anthropic the control report",
       "metr at anthropic the misalignment report",
-      "ode to a wedding"
+      "ode to a wedding",
+      "claude opus 5 6 is capable but troubled"
     ]
   }
 }
