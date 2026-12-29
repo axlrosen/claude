@@ -189,6 +189,18 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/claude-opus-5-6-is-capable-but-troubled",
       "title": "Claude Opus 5.6 Is Capable But Troubled"
+    },
+    {
+      "cost": {
+        "input_tokens": 16317,
+        "output_tokens": 10169,
+        "usd": 0.2686
+      },
+      "date": "2026-12-29",
+      "feed": "Don't Worry About the Vase",
+      "file": "2026-12-29-monthly-roundup-49-december-2026.html",
+      "original": "https://thezvi.substack.com/p/monthly-roundup-49-december-2026",
+      "title": "Monthly Roundup #49: December 2026"
     }
   ],
   "seen": {
@@ -230,7 +242,8 @@
       "metr at anthropic the control report",
       "metr at anthropic the misalignment report",
       "ode to a wedding",
-      "claude opus 5 6 is capable but troubled"
+      "claude opus 5 6 is capable but troubled",
+      "monthly roundup 49 december 2026"
     ]
   }
 }
