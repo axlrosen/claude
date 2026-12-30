@@ -201,6 +201,13 @@
       "file": "2026-12-29-monthly-roundup-49-december-2026.html",
       "original": "https://thezvi.substack.com/p/monthly-roundup-49-december-2026",
       "title": "Monthly Roundup #49: December 2026"
+    },
+    {
+      "date": "2026-12-30",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/anthropic-and-alignment",
+      "title": "Anthropic and Alignment"
     }
   ],
   "seen": {
@@ -243,7 +250,8 @@
       "metr at anthropic the misalignment report",
       "ode to a wedding",
       "claude opus 5 6 is capable but troubled",
-      "monthly roundup 49 december 2026"
+      "monthly roundup 49 december 2026",
+      "anthropic and alignment"
     ]
   }
 }
