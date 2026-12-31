@@ -208,6 +208,18 @@
       "file": null,
       "original": "https://thezvi.substack.com/p/anthropic-and-alignment",
       "title": "Anthropic and Alignment"
+    },
+    {
+      "cost": {
+        "input_tokens": 40725,
+        "output_tokens": 15407,
+        "usd": 0.471
+      },
+      "date": "2026-12-31",
+      "feed": "Don't Worry About the Vase",
+      "file": "2026-12-31-ai-201-deepmind-testing-environment-hacked.html",
+      "original": "https://thezvi.substack.com/p/ai-201-deepmind-hacked",
+      "title": "AI #201: DeepMind Testing Environment Hacked"
     }
   ],
   "seen": {
@@ -251,7 +263,8 @@
       "ode to a wedding",
       "claude opus 5 6 is capable but troubled",
       "monthly roundup 49 december 2026",
-      "anthropic and alignment"
+      "anthropic and alignment",
+      "ai 201 deepmind testing environment hacked"
     ]
   }
 }
