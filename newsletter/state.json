@@ -220,6 +220,13 @@
       "file": "2026-12-31-ai-201-deepmind-testing-environment-hacked.html",
       "original": "https://thezvi.substack.com/p/ai-201-deepmind-hacked",
       "title": "AI #201: DeepMind Testing Environment Hacked"
+    },
+    {
+      "date": "2027-01-01",
+      "feed": "Don't Worry About the Vase",
+      "file": null,
+      "original": "https://thezvi.substack.com/p/i-tip-my-hat-to-the-new-constitution",
+      "title": "I Tip My Hat to the New Constitution"
     }
   ],
   "seen": {
@@ -264,7 +271,8 @@
       "claude opus 5 6 is capable but troubled",
       "monthly roundup 49 december 2026",
       "anthropic and alignment",
-      "ai 201 deepmind testing environment hacked"
+      "ai 201 deepmind testing environment hacked",
+      "i tip my hat to the new constitution"
     ]
   }
 }
